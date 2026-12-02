@@ -1,5 +1,31 @@
-import BASE from './base-list.mjs';
+import HIE from './lists/hie.mjs';
+import GH from './lists/gh.mjs';
+import GHSMALL from './lists/ghsmall.mjs';
 import { store, prefix, centerIds, centerCodes } from './auth.mjs';
+
+// The checklists the app knows. Each has its own master list, site lists, updates and site responses.
+//   hie     — HIE-NeuroSafe (term / late-preterm, cooling screen)            — every site
+//   gh      — Golden Hour, shared preterm admission list                       — every site
+//   ghsmall — Golden Hour small-baby list (≤ 27 6/7 wk or ≤ 1000 g), from Roseville's checklist — only the sites that
+//             switch it on (Roseville to start). Elsewhere small babies get the shared Golden Hour list.
+export const CATALOG = {
+  hie: { id: 'hie', name: 'HIE-NeuroSafe', base: HIE, everySite: true },
+  gh: { id: 'gh', name: 'Golden Hour', base: GH, everySite: true },
+  ghsmall: { id: 'ghsmall', name: 'Golden Hour · small baby (≤ 27 6/7 wk or ≤ 1000 g)', base: GHSMALL, everySite: false, defaultSites: ['ROS'] },
+};
+export const LIST_IDS = Object.keys(CATALOG);
+export const listOf = (v) => (CATALOG[v] ? v : 'hie');
+// HIE keeps the storage keys it had before Golden Hour joined, so existing site lists and updates carry on.
+const mkey = (l) => 'list-master' + (l === 'hie' ? '' : '-' + l);
+const skey = (l, c) => 'list-site-' + (l === 'hie' ? '' : l + '-') + c;
+export const siteKey = skey;
+// Which sites use a list. Lists for every site → all sites; the small-baby list → the sites the admin switched it on for.
+export async function listSites(context, l, m) {
+  const ids = await centerIds(context);
+  if (CATALOG[l].everySite) return ids;
+  const on = (m || (await loadMaster(context, l))).sites || CATALOG[l].defaultSites || [];
+  return ids.filter((c) => on.includes(c));
+}
 
 // Three layers of checklist content:
 //   master list  = the built-in list + every published admin update sent to all sites
@@ -15,14 +41,14 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 const clip = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
 const newId = (p) => p + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
 
-export async function loadMaster(context) {
-  return (await store().get(prefix(context) + 'list-master', { type: 'json' })) || { draft: [], updates: [] };
+export async function loadMaster(context, l = 'hie') {
+  return (await store().get(prefix(context) + mkey(l), { type: 'json' })) || { draft: [], updates: [] };
 }
-export const saveMaster = (context, m) => store().setJSON(prefix(context) + 'list-master', m);
-export async function loadSite(context, c) {
-  return (await store().get(prefix(context) + 'list-site-' + c, { type: 'json' })) || { ops: [], decisions: {}, joinedSeq: 0 };
+export const saveMaster = (context, m, l = 'hie') => store().setJSON(prefix(context) + mkey(l), m);
+export async function loadSite(context, c, l = 'hie') {
+  return (await store().get(prefix(context) + skey(l, c), { type: 'json' })) || { ops: [], decisions: {}, joinedSeq: 0 };
 }
-export const saveSite = (context, c, s) => store().setJSON(prefix(context) + 'list-site-' + c, s);
+export const saveSite = (context, c, s, l = 'hie') => store().setJSON(prefix(context) + skey(l, c), s);
 export const lastSeq = (m) => (m.updates || []).reduce((a, u) => Math.max(a, u.seq || 0), 0);
 
 // Turn a client-supplied op into a safe one; returns null if it is not usable.
@@ -78,8 +104,8 @@ const renumber = (list) => { list.forEach((s, i) => { s.n = i + 1; }); return li
 const targets = (u, c) => u.targets === 'all' || (Array.isArray(u.targets) && u.targets.includes(c));
 
 // Master list: built-in list + updates sent to all sites (+ the admin's unpublished draft, described).
-export function masterView(m) {
-  const list = clone(BASE);
+export function masterView(m, l = 'hie') {
+  const list = clone(CATALOG[l].base);
   (m.updates || []).slice().sort((a, b) => a.seq - b.seq).forEach((u) => { if (u.targets === 'all') u.ops.forEach((op) => applyOp(list, op, 'master')); });
   const published = clone(renumber(list));
   const draft = (m.draft || []).map((op, i) => { const text = describe(list, op); applyOp(list, op, 'draft'); return { i, text }; });
@@ -87,8 +113,8 @@ export function masterView(m) {
 }
 
 // One site's list, with the updates it has received and the status of every change in them.
-export function siteView(m, site, c) {
-  const list = clone(BASE), updates = []; let pending = 0;
+export function siteView(m, site, c, l = 'hie') {
+  const list = clone(CATALOG[l].base), updates = []; let pending = 0;
   (m.updates || []).slice().sort((a, b) => a.seq - b.seq).forEach((u) => {
     if (!targets(u, c)) return;
     const auto = u.required || u.seq <= (site.joinedSeq || 0);
@@ -103,13 +129,13 @@ export function siteView(m, site, c) {
     updates.push({ id: u.id, seq: u.seq, at: u.at, note: u.note, required: !!u.required, auto, changes });
   });
   const own = (site.ops || []).map((op, i) => { const text = describe(list, op); const ok = applyOp(list, op, 'site'); return { i, text, ok, at: op.at }; });
-  return { center: c, sections: renumber(list), updates: updates.reverse(), pending, own };
+  return { list: l, listName: CATALOG[l].name, center: c, sections: renumber(list), updates: updates.reverse(), pending, own };
 }
 
 // Per-site status of each published update, for the admin console.
-export async function statusBoard(context, m) {
-  const sites = {}, codes = await centerCodes(context), ids = await centerIds(context);
-  for (const c of ids) sites[c] = await loadSite(context, c);
+export async function statusBoard(context, m, l = 'hie') {
+  const sites = {}, codes = await centerCodes(context), ids = await listSites(context, l, m);
+  for (const c of ids) sites[c] = await loadSite(context, c, l);
   return (m.updates || []).slice().sort((a, b) => b.seq - a.seq).map((u) => ({
     id: u.id, seq: u.seq, at: u.at, note: u.note, required: !!u.required, targets: u.targets, count: u.ops.length,
     sites: ids.filter((c) => targets(u, c)).map((c) => {

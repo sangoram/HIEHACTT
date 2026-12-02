@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIE-NeuroSafe</title>
+<script src="0dec285a-c9fc-4de3-8271-87af3a9b8949"></script>
+</head>
+<body>
+
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("c65e9b5c-249d-4568-a5f7-69a09624b918") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("cf339089-b823-4320-b477-c293304e7100") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("a5a3f1b0-a43e-4b37-905d-7325cc907751") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("92759a9c-68d5-4fab-b822-b9be8c624c4b") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("8e59f5ab-d17e-4799-af95-44fc6484c1e8") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("eefde751-3f87-44cd-8290-a569c89d769a") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("43e58169-ab38-4bae-9b46-3357c2581ff7") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("c65e9b5c-249d-4568-a5f7-69a09624b918") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("cf339089-b823-4320-b477-c293304e7100") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("a5a3f1b0-a43e-4b37-905d-7325cc907751") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("92759a9c-68d5-4fab-b822-b9be8c624c4b") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("8e59f5ab-d17e-4799-af95-44fc6484c1e8") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("eefde751-3f87-44cd-8290-a569c89d769a") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("43e58169-ab38-4bae-9b46-3357c2581ff7") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("c65e9b5c-249d-4568-a5f7-69a09624b918") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("cf339089-b823-4320-b477-c293304e7100") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("a5a3f1b0-a43e-4b37-905d-7325cc907751") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("92759a9c-68d5-4fab-b822-b9be8c624c4b") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("8e59f5ab-d17e-4799-af95-44fc6484c1e8") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("eefde751-3f87-44cd-8290-a569c89d769a") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("43e58169-ab38-4bae-9b46-3357c2581ff7") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("c65e9b5c-249d-4568-a5f7-69a09624b918") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("cf339089-b823-4320-b477-c293304e7100") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("a5a3f1b0-a43e-4b37-905d-7325cc907751") format('woff2');
+  unicode-range: U+1F00-1FFF;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("92759a9c-68d5-4fab-b822-b9be8c624c4b") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("8e59f5ab-d17e-4799-af95-44fc6484c1e8") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("eefde751-3f87-44cd-8290-a569c89d769a") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("43e58169-ab38-4bae-9b46-3357c2581ff7") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("abc8e986-6856-44c5-87e0-6029927259a8") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("4bd5fe0e-94ef-4609-bade-6b6813548a32") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("acf42827-2bfa-4a5a-96fd-114874dd0a82") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("0461e043-9fb9-41e4-b01e-886e55002590") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("0aca2662-a4f0-46b4-85bb-5791a10bc835") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("192ee2d5-8b37-4a0e-ac4f-311a06f95448") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("abc8e986-6856-44c5-87e0-6029927259a8") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("4bd5fe0e-94ef-4609-bade-6b6813548a32") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("acf42827-2bfa-4a5a-96fd-114874dd0a82") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("0461e043-9fb9-41e4-b01e-886e55002590") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("0aca2662-a4f0-46b4-85bb-5791a10bc835") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("192ee2d5-8b37-4a0e-ac4f-311a06f95448") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("abc8e986-6856-44c5-87e0-6029927259a8") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("4bd5fe0e-94ef-4609-bade-6b6813548a32") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("acf42827-2bfa-4a5a-96fd-114874dd0a82") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("0461e043-9fb9-41e4-b01e-886e55002590") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("0aca2662-a4f0-46b4-85bb-5791a10bc835") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("192ee2d5-8b37-4a0e-ac4f-311a06f95448") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+button{font-family:inherit}
+input{outline:none}
+::selection{background:#d8e6dc}
+@keyframes hiePulse{0%,100%{box-shadow:0 0 0 0 rgba(177,106,81,.32)}50%{box-shadow:0 0 0 5px rgba(177,106,81,0)}}
+@media (max-width:560px){ .hactt-sar-row{flex-direction:column !important;align-items:stretch !important;gap:4px !important;padding:6px 0 !important} .hactt-sar-row > :first-child{flex:none !important} }
+@media (max-width:760px){ #hactt-top{position:static !important} }
+@media (max-height:900px){ #hactt-top{position:static !important} }
+.hactt-in{font-family:inherit;font-size:14px;color:#2c2825;background:#fff;border:1px solid #d8cdbb;border-radius:9px;padding:8px 10px;min-width:0}
+.hactt-in:focus{border-color:#5f8d75;box-shadow:0 0 0 2px rgba(95,141,117,.18)}
+@keyframes hieRise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#f5f1ea;color:#2c2825;font-family:'Source Sans 3',system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:64px">
+
+<sc-if value="{{ hasNewVer }}">
+  <div style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:95;max-width:calc(100% - 24px);background:#2c2825;color:#fdfbf7;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);font-size:13.5px;font-weight:600">
+    <span>{{ newVerText }}</span>
+    <button sc-camel-on-click="{{ onReloadNow }}" style="border:none;background:#5f8d75;color:#fff;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap">Update now</button>
+  </div>
+</sc-if>
+<sc-if value="{{ needLogin }}">
+  <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px 16px 40px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center">
+      <div style="font-family:'Source Serif 4',serif;font-weight:600;font-size:21px;letter-spacing:-.01em">HIE-NeuroSafe · Golden Hour</div>
+      <div style="font-size:12px;color:#9a8f81;letter-spacing:.02em">Cooling screen for term babies · golden hour for preterm admissions</div>
+    </div>
+    <div style="width:100%;max-width:470px;background:#fdfbf7;border:1px solid #e6ddd0;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:13px;box-shadow:0 10px 30px -18px rgba(70,50,25,.35)">
+      <sc-if value="{{ loginTeam }}">
+        <div style="font-family:'Source Serif 4',serif;font-size:18px;font-weight:700;color:#2c2825">Sign in to your center</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px">
+          <sc-for list="{{ loginCenters }}" as="c" hint-placeholder-count="7"><button sc-camel-on-click="{{ c.onClick }}" title="{{ c.title }}" style="{{ c.style }}">{{ c.label }}</button></sc-for>
+        </div>
+        <input class="hactt-in" type="password" autocomplete="current-password" value="{{ loginCode }}" sc-camel-on-input="{{ onLoginCode }}" sc-camel-on-key-down="{{ onLoginKey }}" placeholder="{{ loginPlaceholder }}" style="font-size:17px;padding:12px 13px">
+        <button sc-camel-on-click="{{ onSignIn }}" style="{{ signInStyle }}">{{ signInLabel }}</button>
+        <div style="font-size:12px;color:#8a7f70;line-height:1.45">Each center’s team shares one code, so everyone on the unit sees the same patients. Ask your center lead for it. Patients are saved without names or MRNs.</div>
+        <button sc-camel-on-click="{{ onShowAdminLogin }}" style="align-self:flex-start;border:none;background:transparent;color:#5f8d75;font-size:12.5px;font-weight:700;cursor:pointer;padding:0">Admin sign-in</button>
+      </sc-if>
+      <sc-if value="{{ loginAdmin }}">
+        <div style="font-family:'Source Serif 4',serif;font-size:18px;font-weight:700;color:#2c2825">Admin sign-in</div>
+        <div style="font-size:12.5px;color:#6f665c;line-height:1.45">The admin sees every center’s patients, sets each center’s team code, and can download all data.</div>
+        <input class="hactt-in" type="password" autocomplete="current-password" value="{{ loginCode }}" sc-camel-on-input="{{ onLoginCode }}" sc-camel-on-key-down="{{ onLoginKey }}" placeholder="Admin key" style="font-size:17px;padding:12px 13px">
+        <button sc-camel-on-click="{{ onSignIn }}" style="{{ signInStyle }}">{{ signInLabel }}</button>
+        <button sc-camel-on-click="{{ onShowTeamLogin }}" style="align-self:flex-start;border:none;background:transparent;color:#5f8d75;font-size:12.5px;font-weight:700;cursor:pointer;padding:0">← Team sign-in</button>
+      </sc-if>
+      <sc-if value="{{ hasLoginErr }}"><div style="font-size:13px;font-weight:700;color:#9c5238;background:#fbefe9;border-radius:9px;padding:9px 11px;line-height:1.4">{{ loginErr }}</div></sc-if>
+      <sc-if value="{{ setupNeeded }}"><div style="font-size:12.5px;font-weight:600;color:#8a6620;background:#f6ecd6;border-radius:9px;padding:9px 11px;line-height:1.45">Sign-in isn’t switched on yet. The site owner needs to add an <b>HACTT_ADMIN_KEY</b> environment variable in Netlify and redeploy.</div></sc-if>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ notAdmitted }}" hint-placeholder-val="{{ true }}">
+  <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px 16px 40px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center">
+      <div style="font-family:'Source Serif 4',serif;font-weight:600;font-size:21px;letter-spacing:-.01em">HIE-NeuroSafe · Golden Hour</div>
+      <div style="font-size:12px;color:#9a8f81;letter-spacing:.02em">Cooling screen for term babies · golden hour for preterm admissions</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+        <span style="{{ whoStyle }}">{{ whoLabel }}</span>
+        <a href="/site.html" style="font-size:12.5px;font-weight:700;color:#5f8d75">{{ siteListLabel }}</a>
+        <sc-if value="{{ isAdmin }}"><a href="/admin.html" style="font-size:12.5px;font-weight:700;color:#5f8d75">Admin console</a></sc-if>
+        <button sc-camel-on-click="{{ onSignOut }}" style="border:none;background:transparent;color:#8a7f70;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;padding:0">Sign out</button>
+      </div>
+    </div>
+    <sc-if value="{{ listOpen }}">
+      <div style="width:100%;max-width:760px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div style="font-family:'Source Serif 4',serif;font-size:24px;font-weight:700;color:#2c2825">Active patients</div>
+          <span style="font-size:12.5px;color:#8a7f70">by center of birth, then date/time of birth</span>
+          <span style="flex:1"></span>
+          <button sc-camel-on-click="{{ onCloseList }}" style="border:none;background:#5f8d75;color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer">+ Admit new baby</button>
+        </div>
+        <sc-if value="{{ hasSiteNote }}"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f6ecd6;border:1px solid #ecdcb8;border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:600;color:#6f4f12"><span style="flex:1 1 260px">{{ siteNote }}</span><a href="/site.html" style="font-weight:800;color:#3f6b52">{{ siteLinkLabel }}</a></div></sc-if>
+        <sc-if value="{{ listLoading }}"><div style="font-size:13px;color:#a59a8d">Loading…</div></sc-if>
+        <sc-if value="{{ noPatients }}"><div style="background:#fdfbf7;border:1px solid #e9e1d4;border-radius:14px;padding:22px;font-size:14px;color:#8a7f70;text-align:center">No active patients. Admit a baby to start.</div></sc-if>
+        <sc-for list="{{ patientGroups }}" as="grp" hint-placeholder-count="2">
+          <div style="background:#fdfbf7;border:1px solid #e9e1d4;border-radius:14px;overflow:hidden">
+            <div style="display:flex;align-items:baseline;gap:10px;padding:10px 14px;background:#eef3ee;border-bottom:1px solid #e2ebe4">
+              <span style="font-size:16px;font-weight:800;letter-spacing:.06em;color:#3f6b52">{{ grp.center }}</span>
+              <span style="font-size:12px;color:#8a7f70">{{ grp.count }} active</span>
+            </div>
+            <sc-for list="{{ grp.rows }}" as="p" hint-placeholder-count="2">
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 14px;border-bottom:1px solid #f1ead5">
+                <div style="flex:0 0 150px;display:flex;flex-direction:column;gap:1px">
+                  <span style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#a59a8d">Born</span>
+                  <span style="font-size:16px;font-weight:700;color:#2c2825;font-variant-numeric:tabular-nums">{{ p.dob }}</span>
+                  <span style="font-size:12px;color:#8a7f70">age {{ p.age }}</span>
+                </div>
+                <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:4px">
+                  <span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="{{ p.pathStyle }}">{{ p.pathLabel }}</span><span style="{{ p.verdictStyle }}">{{ p.verdict }}</span></span>
+                  <span style="font-size:12.5px;color:#4a443d">{{ p.gaBw }}</span>
+                  <span style="font-size:12px;color:#8a7f70">{{ p.extra }}</span>
+                </div>
+                <span style="font-size:11.5px;color:#a59a8d">{{ p.updated }}</span>
+                <button sc-camel-on-click="{{ p.onOpen }}" style="border:1px solid #cfe0d4;background:#e7efe9;color:#3f6b52;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer">{{ p.openLabel }}</button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{ homeAdmit }}">
+    <button sc-camel-on-click="{{ onOpenList }}" style="width:100%;max-width:560px;border:1px solid #cfe0d4;background:#fdfbf7;color:#3f6b52;border-radius:14px;padding:12px 16px;font-size:14.5px;font-weight:700;cursor:pointer" style-hover="background:#eef3ee">{{ activeButtonLabel }} →</button>
+    <div sc-camel-on-click="{{ onAdmit }}" role="button" style="{{ admitCardStyle }}" style-hover="filter:brightness(.96)">
+      <div style="font-family:'Source Serif 4',serif;font-size:44px;font-weight:600;letter-spacing:-.015em;line-height:1;text-align:center">Admit baby</div>
+      <div sc-camel-on-click="{{ stop }}" style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:20px;padding:16px;cursor:default">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e6f0e9">Time of birth
+          <input type="time" value="{{ admitTimeStr }}" sc-camel-on-change="{{ onAdmitTime }}" style="width:172px;font-family:inherit;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;color:#2c2825;background:#fdfbf7;border:none;border-radius:12px;padding:10px 12px;text-align:center">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e6f0e9">Birth weight (kg)
+          <input type="text" inputmode="decimal" autocomplete="off" value="{{ admitBw }}" sc-camel-on-input="{{ onAdmitBw }}" placeholder="3.20" style="width:150px;font-family:inherit;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;color:#2c2825;background:#fdfbf7;border:none;border-radius:12px;padding:10px 12px;text-align:center">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e6f0e9">Gestational age
+          <input type="text" inputmode="text" autocomplete="off" value="{{ admitGa }}" sc-camel-on-input="{{ onAdmitGa }}" placeholder="39+2" style="width:150px;font-family:inherit;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;color:#2c2825;background:#fdfbf7;border:none;border-radius:12px;padding:10px 12px;text-align:center">
+        </label>
+        <div id="hactt-centers" style="flex:1 1 100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px">
+          <span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e6f0e9">{{ admitCenterLabel }}</span>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">
+            <sc-for list="{{ admitCenters }}" as="c" hint-placeholder-count="7"><button sc-camel-on-click="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</button></sc-for>
+          </div>
+        </div>
+        <div id="hactt-route" style="flex:1 1 100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,.22)">
+          <span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e6f0e9">Pathway</span>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">
+            <sc-for list="{{ admitRouteOpts }}" as="o" hint-placeholder-count="2"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+          </div>
+          <div style="font-size:12.5px;font-weight:600;color:#fff;opacity:.92;text-align:center;line-height:1.4;max-width:440px">{{ admitRouteWhy }}</div>
+        </div>
+      </div>
+      <sc-if value="{{ admitHasErr }}"><div style="font-size:14px;font-weight:800;color:#fff;background:#b16a51;border-radius:10px;padding:8px 14px">{{ admitErr }}</div></sc-if>
+      <div style="{{ admitGoStyle }}">{{ admitGoLabel }}</div>
+    </div>
+
+    <sc-if value="{{ admitIsHie }}">
+    <div style="width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;flex-direction:column;gap:2px;padding:6px 4px 0">
+        <div style="font-family:'Source Serif 4',serif;font-size:18px;font-weight:600;color:#2c2825">Key data — optional</div>
+        <div style="font-size:12.5px;color:#8a7f70;line-height:1.4;text-wrap:pretty">Anything entered here pre-fills the header, the eligibility steps, and the modified Sarnat evaluation log. Leave blank to fill in later.</div>
+      </div>
+
+      <div style="background:#fdfbf7;border:1px solid #e9e1d4;border-radius:16px;overflow:hidden">
+        <button sc-camel-on-click="{{ onToggleAdmitApgar }}" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;background:transparent;border:none;cursor:pointer;text-align:left">
+          <div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0">
+            <span style="font-size:14px;font-weight:700;color:#2c2825">Apgar scores</span>
+            <span style="font-size:12px;color:#8a7f70;line-height:1.35">{{ admitApgarSummary }}</span>
+          </div>
+          <span style="{{ admitApgarChevStyle }}">⌄</span>
+        </button>
+        <sc-if value="{{ admitApgarOpen }}">
+          <div style="padding:6px 12px 14px;border-top:1px solid #f1ead5;overflow-x:auto">
+            <div style="display:flex;align-items:center;gap:8px;padding:6px 0;min-width:360px">
+              <div style="flex:0 0 96px"></div>
+              <div style="flex:1;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a7f70">1 min</div>
+              <div style="flex:1;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a7f70">5 min</div>
+              <div style="flex:1;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a7f70">10 min</div>
+            </div>
+            <sc-for list="{{ admitApgarRows }}" as="ar" hint-placeholder-count="5">
+              <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #ece0cf;min-width:360px">
+                <div style="flex:0 0 96px;font-size:12.5px;font-weight:600;color:#4a443d">{{ ar.label }}</div>
+                <sc-for list="{{ ar.cells }}" as="cell" hint-placeholder-count="3">
+                  <div style="flex:1;display:flex;justify-content:center;gap:5px">
+                    <sc-for list="{{ cell.opts }}" as="o" hint-placeholder-count="3">
+                      <button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button>
+                    </sc-for>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-for>
+            <div style="display:flex;align-items:center;gap:8px;padding-top:9px;margin-top:2px;border-top:2px solid #e0d6c5;min-width:360px">
+              <div style="flex:0 0 96px;font-size:12.5px;font-weight:700;color:#2c2825">Total</div>
+              <sc-for list="{{ admitApgarTotals }}" as="t" hint-placeholder-count="3">
+                <div style="flex:1;text-align:center;font-size:17px;font-weight:700;color:#5f8d75;font-variant-numeric:tabular-nums">{{ t }}</div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="background:#f7f2ea;border:1px solid #e9e1d4;border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 4px">
+          <div style="font-size:14px;font-weight:700;color:#2c2825">Blood gases</div>
+          <div style="font-size:11.5px;color:#8a7f70">Save each gas · it feeds the preview below</div>
+        </div>
+<div style="display:flex;flex-direction:column;gap:6px">
+  <sc-for list="{{ admitGasPanel.items }}" as="g" hint-placeholder-count="2">
+    <div style="{{ g.rowStyle }}">
+      <div style="flex:0 0 132px;display:flex;flex-direction:column;gap:1px">
+        <span style="font-size:13.5px;font-weight:700;color:#2c2825">{{ g.label }}</span>
+        <span style="font-size:11.5px;color:#a59a8d">{{ g.sub }}</span>
+      </div>
+      <span style="flex:1 1 220px;font-size:15px;font-weight:600;color:#2c2825;font-variant-numeric:tabular-nums">{{ g.vals }}</span>
+      <sc-if value="{{ g.hasFlag }}"><span style="{{ g.flagStyle }}">{{ g.flag }}</span></sc-if>
+      <button sc-camel-on-click="{{ g.onEdit }}" style="border:1px solid #cfe0d4;background:#e7efe9;color:#3f6b52;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer">Edit</button>
+      <button sc-camel-on-click="{{ g.onRemove }}" title="Remove" style="border:1px solid #e6ddd0;background:#fff;color:#b07a63;border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer">✕</button>
+    </div>
+  </sc-for>
+  <sc-if value="{{ admitGasPanel.noItems }}"><div style="font-size:12.5px;color:#a59a8d;padding:2px 4px">No gases saved yet.</div></sc-if>
+</div>
+<div style="background:#fff;border:1px solid #d8cdbb;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+    <sc-for list="{{ admitGasPanel.srcs }}" as="o" hint-placeholder-count="3"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+    <sc-if value="{{ admitGasPanel.isBaby }}">
+      <span style="width:1px;height:26px;background:#e6ddd0;margin:0 4px"></span>
+      <sc-for list="{{ admitGasPanel.types }}" as="o" hint-placeholder-count="3"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+      <input type="time" value="{{ admitGasPanel.time }}" sc-camel-on-change="{{ admitGasPanel.onTime }}" title="Leave blank to use the time you save" style="font-family:inherit;font-size:15px;font-weight:600;color:#2c2825;background:#fff;border:1px solid #d8cdbb;border-radius:9px;padding:8px 8px">
+    </sc-if>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+    <label style="flex:1 1 84px;max-width:120px;display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70;text-align:center">pH
+      <input id="{{ admitGasPanel.phId }}" type="text" inputmode="decimal" autocomplete="off" value="{{ admitGasPanel.ph }}" sc-camel-on-input="{{ admitGasPanel.onPh }}" sc-camel-on-key-down="{{ admitGasPanel.onKey }}" placeholder="pH" style="{{ admitGasPanel.inStyle }}">
+    </label>
+    <label style="flex:1 1 84px;max-width:120px;display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70;text-align:center">pCO₂
+      <input type="text" inputmode="decimal" autocomplete="off" value="{{ admitGasPanel.pco2 }}" sc-camel-on-input="{{ admitGasPanel.onPco2 }}" sc-camel-on-key-down="{{ admitGasPanel.onKey }}" placeholder="mmHg" style="{{ admitGasPanel.inStyle }}">
+    </label>
+    <div style="flex:1 1 130px;max-width:160px;display:flex;flex-direction:column;gap:3px">
+      <span style="font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70;text-align:center">Base excess</span>
+      <div style="display:flex;gap:4px">
+        <button sc-camel-on-click="{{ admitGasPanel.onBeFlip }}" title="Tap to switch sign" style="{{ admitGasPanel.beSignStyle }}">{{ admitGasPanel.beSign }}</button>
+        <input type="text" inputmode="decimal" autocomplete="off" value="{{ admitGasPanel.beMag }}" sc-camel-on-input="{{ admitGasPanel.onBe }}" sc-camel-on-key-down="{{ admitGasPanel.onKey }}" placeholder="mmol/L" style="{{ admitGasPanel.inStyle }}">
+      </div>
+    </div>
+    <div style="flex:1 1 200px;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;min-height:46px">
+      <sc-if value="{{ admitGasPanel.hasDraftFlag }}"><span style="{{ admitGasPanel.draftFlagStyle }}">{{ admitGasPanel.draftFlag }}</span></sc-if>
+      <sc-if value="{{ admitGasPanel.canCancel }}"><button sc-camel-on-click="{{ admitGasPanel.onCancel }}" style="border:none;background:transparent;color:#8a7f70;font-size:13px;font-weight:600;cursor:pointer;padding:6px">Cancel</button></sc-if>
+      <button sc-camel-on-click="{{ admitGasPanel.onSave }}" style="border:none;background:#5f8d75;color:#fff;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer" style-hover="background:#557e69">{{ admitGasPanel.saveLabel }}</button>
+    </div>
+  </div>
+  <sc-if value="{{ admitGasPanel.hasErr }}"><div style="font-size:12.5px;font-weight:700;color:#9c5238;background:#fbefe9;border-radius:8px;padding:7px 10px">{{ admitGasPanel.err }}</div></sc-if>
+  <div style="font-size:11.5px;color:#a59a8d">Nothing counts until you save · Enter saves · BE defaults to − (tap to flip) · 705 → 7.05 · baby gas time = now if left blank</div>
+</div>
+      </div>
+
+      <div style="background:#fdfbf7;border:1px solid #e9e1d4;border-radius:16px;overflow:hidden">
+        <button sc-camel-on-click="{{ onToggleAdmitSar }}" style="width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;background:transparent;border:none;cursor:pointer;text-align:left">
+          <div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0">
+            <span style="font-size:14px;font-weight:700;color:#2c2825">Initial modified Sarnat evaluation</span>
+            <span style="font-size:12px;color:#8a7f70;line-height:1.35">{{ admitSarSummary }}</span>
+          </div>
+          <div style="{{ admitSarScoreStyle }}">{{ admitSarScore }}</div>
+          <span style="{{ admitSarChevStyle }}">⌄</span>
+        </button>
+        <sc-if value="{{ admitSarOpen }}">
+          <div style="display:flex;flex-direction:column;gap:0;padding:6px 14px 12px;border-top:1px solid #f1ead5">
+            <sc-for list="{{ admitSarRows }}" as="r" hint-placeholder-count="11">
+              <div class="hactt-sar-row" style="display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid #f1ead5">
+                <span style="flex:0 0 118px;font-size:12px;font-weight:700;color:#4a443d;line-height:1.2">{{ r.label }}</span>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0">
+                  <sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3">
+                    <button title="{{ o.full }}" sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <div style="font-size:11.5px;color:#a59a8d;line-height:1.4;text-wrap:pretty">A complete exam is logged at admit with hour of life from the birth time above. A partial exam carries into the Sarnat card to finish.</div>
+          </div>
+        </sc-if>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
+        <div style="font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a59a8d;padding:0 4px">Qualification preview</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ admitPreview }}" as="p" hint-placeholder-count="4">
+            <div style="{{ p.style }}">
+              <div style="font-size:10px;color:#8a7f70;font-weight:700;letter-spacing:.04em;text-transform:uppercase">{{ p.label }}</div>
+              <div style="{{ p.valueStyle }}">{{ p.value }}</div>
+              <div style="{{ p.noteStyle }}">{{ p.note }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <sc-if value="{{ admitHasErr }}"><div style="font-size:14px;font-weight:800;color:#9c5238;text-align:center">{{ admitErr }}</div></sc-if>
+      <button sc-camel-on-click="{{ onAdmit }}" style="width:100%;min-height:56px;border:none;border-radius:16px;background:#5f8d75;color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px -14px rgba(63,107,82,.6)" style-hover="background:#577f6a">Admit baby →</button>
+    </div>
+    </sc-if>
+    </sc-if>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center">
+      <div style="{{ syncStyle }}"><span style="{{ syncDotStyle }}"></span>{{ syncLabel }}</div>
+      <span style="font-size:11.5px;color:#a59a8d">No names or MRNs stored</span>
+      <button sc-camel-on-click="{{ onOpenFeedback }}" style="border:none;background:transparent;color:#5f8d75;font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline">Send feedback</button>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ admitted }}">
+  <header id="hactt-top" style="position:sticky;top:0;z-index:30;background:rgba(245,241,234,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #e6ddd0">
+    <div style="max-width:1200px;margin:0 auto;padding:10px 22px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;gap:1px">
+        <div style="font-family:'Source Serif 4',serif;font-weight:600;font-size:19px;letter-spacing:-.01em;display:flex;align-items:center"><span style="{{ pathPillStyle }}"></span>{{ appTitle }}</div>
+        <div style="font-size:11.5px;color:#9a8f81;letter-spacing:.02em">{{ appSub }}</div>
+      </div>
+      <div style="flex:1 1 8px"></div>
+      <div style="{{ syncStyle }}"><span style="{{ syncDotStyle }}"></span>{{ syncLabel }}</div>
+      <button sc-camel-on-click="{{ onGoList }}" style="border:1px solid #d8cdbb;background:#fdfbf7;color:#4a443d;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer" style-hover="background:#f3eee5">← Patients</button>
+      <label style="{{ centerChipStyle }}">Center
+        <select value="{{ centerValue }}" sc-camel-on-change="{{ onCenterChange }}" style="font-family:inherit;font-size:13px;font-weight:800;color:#2c2825;background:#fff;border:1px solid #e0d6c5;border-radius:7px;padding:3px 4px">
+          <sc-for list="{{ centerOptions }}" as="o" hint-placeholder-count="8"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
+        </select>
+      </label>
+      <button sc-camel-on-click="{{ onSwitchPath }}" style="{{ switchStyle }}" title="Move this baby to the other pathway — nothing entered is lost">{{ switchLabel }}</button>
+      <button sc-camel-on-click="{{ onOpenHandoff }}" style="border:1px solid #5f8d75;background:#5f8d75;color:#fff;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer" style-hover="background:#557e69">Handoff summary</button>
+      <button sc-camel-on-click="{{ onOpenFeedback }}" style="border:1px solid #d8cdbb;background:#fdfbf7;color:#4a443d;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer" style-hover="background:#f3eee5">Feedback</button>
+      <button sc-camel-on-click="{{ onResetData }}" style="border:1px solid #e0c9bd;background:#f7ece6;color:#9c5238;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer" style-hover="background:#f1ddd2">Remove patient</button>
+      <span style="{{ whoStyle }}">{{ whoLabel }}</span>
+      <button sc-camel-on-click="{{ onSignOut }}" style="border:1px solid #d8cdbb;background:#fdfbf7;color:#4a443d;border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer" style-hover="background:#f3eee5">Sign out</button>
+    </div>
+    <div style="max-width:1200px;margin:0 auto;padding:10px 22px 8px;display:flex;align-items:stretch;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;gap:6px;padding:7px 12px;background:#fdfbf7;border:1px solid #e6ddd0;border-radius:10px">
+        <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+          <label style="display:flex;flex-direction:column;gap:3px;font-size:9.5px;color:#a59a8d;letter-spacing:.07em;text-transform:uppercase">Birth Time
+            <input type="time" value="{{ hdBt }}" sc-camel-on-change="{{ onHdBt }}" sc-camel-on-key-down="{{ onHdKey }}" style="{{ hdBtStyle }}">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:3px;font-size:9.5px;color:#a59a8d;letter-spacing:.07em;text-transform:uppercase">Birth Weight (kg)
+            <input id="hactt-bw" type="text" inputmode="decimal" autocomplete="off" value="{{ hdBw }}" sc-camel-on-input="{{ onHdBw }}" sc-camel-on-key-down="{{ onHdKey }}" sc-camel-on-blur="{{ onHdCommit }}" placeholder="3.20" style="{{ hdBwStyle }}">
+          </label>
+          <label style="display:flex;flex-direction:column;gap:3px;font-size:9.5px;color:#a59a8d;letter-spacing:.07em;text-transform:uppercase">GA (wk+d)
+            <input type="text" autocomplete="off" value="{{ hdGa }}" sc-camel-on-input="{{ onHdGa }}" sc-camel-on-key-down="{{ onHdKey }}" sc-camel-on-blur="{{ onHdCommit }}" placeholder="39+2" style="{{ hdGaStyle }}">
+          </label>
+          <sc-if value="{{ hdPending }}">
+            <div style="display:flex;gap:6px;align-items:center">
+              <button sc-camel-on-click="{{ onHdCommit }}" style="border:none;background:#5f8d75;color:#fff;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer">Save</button>
+              <button sc-camel-on-click="{{ onHdCancel }}" style="border:1px solid #e0d6c5;background:#fff;color:#6f665c;border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600;cursor:pointer">Cancel</button>
+            </div>
+          </sc-if>
+        </div>
+        <sc-if value="{{ hdHasErr }}"><div style="font-size:11.5px;font-weight:700;color:#9c5238">{{ hdErrText }}</div></sc-if>
+        <sc-if value="{{ showApgar }}">
+          <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:5px;border-top:1px solid #efe7da">
+            <span style="font-size:9.5px;color:#a59a8d;letter-spacing:.07em;text-transform:uppercase">Apgars</span>
+            <sc-for list="{{ apgarCells }}" as="a" hint-placeholder-count="3">
+              <span style="display:inline-flex;align-items:baseline;gap:4px"><span style="font-size:11px;color:#a59a8d">{{ a.lbl }}</span><span style="font-size:15px;font-weight:700;color:#2c2825">{{ a.val }}</span></span>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+        <div style="display:flex;flex-direction:column;gap:2px;padding:6px 12px;background:#fdfbf7;border:1px solid #e6ddd0;border-radius:10px;min-width:84px">
+          <div style="font-size:9.5px;color:#a59a8d;letter-spacing:.07em;text-transform:uppercase">UVC depth</div>
+          <div style="font-size:17px;font-weight:600;letter-spacing:.01em">{{ uvcDepth }}</div>
+          <div style="font-size:9.5px;color:#b6ab9c">(BW×3 + 10) / 2</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px;padding:6px 12px;background:#fdfbf7;border:1px solid #e6ddd0;border-radius:10px;min-width:84px">
+          <div style="font-size:9.5px;color:#a59a8d;letter-spacing:.07em;text-transform:uppercase">UAC depth</div>
+          <div style="font-size:17px;font-weight:600;letter-spacing:.01em">{{ uacDepth }}</div>
+          <div style="font-size:9.5px;color:#b6ab9c">BW×3 + 9</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px;padding:6px 12px;background:#fdfbf7;border:1px solid #e6ddd0;border-radius:10px;min-width:84px">
+          <div style="font-size:9.5px;color:#a59a8d;letter-spacing:.07em;text-transform:uppercase">ETT depth</div>
+          <div style="font-size:17px;font-weight:600;letter-spacing:.01em">{{ ettDepth }}</div>
+          <div style="font-size:9.5px;color:#b6ab9c">BW + 6</div>
+        </div>
+      <div style="flex:1 1 0"></div>
+      <div style="display:flex;flex-direction:column;gap:2px;padding:6px 12px;background:#fdfbf7;border:1px solid #e6ddd0;border-radius:10px;min-width:104px;justify-content:center">
+        <div style="font-size:9.5px;color:#a59a8d;letter-spacing:.07em;text-transform:uppercase">{{ ageLabel }}</div>
+        <div style="font-size:17px;font-weight:600;letter-spacing:.01em">{{ masterClock }}</div>
+      </div>
+      <div style="{{ coolBoxStyle }}">
+        <div style="font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;opacity:.85">{{ coolLabel }}</div>
+        <div style="font-size:17px;font-weight:600;letter-spacing:.01em">{{ coolClock }}</div>
+      </div>
+    </div>
+    <div id="hactt-timeline" style="max-width:1200px;margin:0 auto;padding:0 22px 10px">
+    <div style="background:#fdfbf7;border:1px solid #e6ddd0;border-radius:12px;padding:9px 14px 8px">
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+        <span style="font-family:'Source Serif 4',serif;font-size:15px;font-weight:700;color:#2c2825">{{ tlTitle }}</span>
+        <span style="font-size:11.5px;color:#a59a8d">{{ tlScale }}</span>
+        <sc-if value="{{ tlDueSummary }}"><span style="font-size:11.5px;font-weight:700;color:#6f665c">· {{ tlDueSummary }}</span></sc-if>
+        <span style="flex:1"></span>
+        <sc-for list="{{ tlAdds }}" as="a" hint-placeholder-count="2"><button class="hactt-ev" sc-camel-on-click="{{ a.onClick }}" style="border:1px solid #d8cdbb;background:#fff;color:#2c2825;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer" style-hover="background:#f3eee5">{{ a.label }}</button></sc-for>
+        <button sc-camel-on-click="{{ onToggleTl }}" style="border:none;background:transparent;color:#8a7f70;font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 0 2px 6px;white-space:nowrap">{{ tlToggleLabel }}</button>
+      </div>
+      <sc-if value="{{ tlNext.has }}">
+        <div style="{{ tlNext.style }}" id="hactt-next">
+          <span style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8a7f70">Next</span>
+          <span style="{{ tlNext.labelStyle }}">{{ tlNext.label }}</span>
+          <span style="{{ tlNext.subStyle }}">{{ tlNext.sub }}</span>
+          <sc-if value="{{ tlNext.hasThen }}"><span style="font-size:11.5px;color:#a59a8d">then {{ tlNext.then }}</span></sc-if>
+          <span style="flex:1"></span>
+          <sc-if value="{{ tlNext.hasGo }}"><button sc-camel-on-click="{{ tlNext.onGo }}" style="border:none;background:transparent;color:#5f6f7b;font-size:12px;font-weight:700;cursor:pointer;padding:4px 2px">Open card</button></sc-if>
+          <button class="hactt-ev" sc-camel-on-click="{{ tlNext.onAct }}" style="border:1px solid #2c2825;background:#2c2825;color:#fff;border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer">{{ tlNext.act }}</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ tlOpen }}">
+      <div style="overflow-x:auto;overflow-y:hidden;margin-top:6px">
+        <div style="min-width:620px;display:grid;grid-template-columns:112px 1fr;column-gap:10px">
+          <div></div>
+          <div style="{{ tlEvH }}">
+            <sc-for list="{{ tlEvents }}" as="e" hint-placeholder-count="3"><div><div style="{{ e.stemStyle }}"></div><div class="hactt-ev" style="{{ e.style }}" sc-camel-on-mouse-enter="{{ e.onEnter }}" sc-camel-on-mouse-leave="{{ e.onLeave }}" sc-camel-on-click="{{ e.onTap }}"><span style="{{ e.dotStyle }}"></span><span style="{{ e.labelStyle }}">{{ e.label }}</span></div></div></sc-for>
+            <div style="{{ tlNowLabelStyle }}">{{ tlNowLabel }}</div>
+          </div>
+          <div style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#a59a8d;align-self:center">Phase</div>
+          <div style="position:relative;height:26px">
+            <sc-for list="{{ tlBands }}" as="b" hint-placeholder-count="4"><div class="hactt-ev" style="{{ b.style }}" sc-camel-on-mouse-enter="{{ b.onEnter }}" sc-camel-on-mouse-leave="{{ b.onLeave }}" sc-camel-on-click="{{ b.onTap }}"><span style="{{ b.labelStyle }}">{{ b.label }}</span><span style="{{ b.countStyle }}">{{ b.count }}</span></div></sc-for>
+            <div style="{{ tlNowStyle }}"></div>
+          </div>
+          <sc-for list="{{ tlTracks }}" as="tr" hint-placeholder-count="2">
+            <div style="display:contents">
+              <div style="display:flex;flex-direction:column;justify-content:center;gap:1px;border-top:1px solid #efe7da;padding-right:4px">
+                <span style="font-size:11.5px;font-weight:700;color:#2c2825">{{ tr.label }}</span>
+                <span style="font-size:10px;color:#a59a8d;line-height:1.25">{{ tr.sub }}</span>
+              </div>
+              <div style="{{ tr.boxStyle }}">
+                <sc-for list="{{ tlTicks }}" as="t" hint-placeholder-count="6"><div style="{{ t.lineStyle }}"></div></sc-for>
+                <div style="{{ tr.bandStyle }}"></div>
+                <sc-for list="{{ tr.refs }}" as="r" hint-placeholder-count="1"><div><div style="{{ r.style }}"></div><span style="{{ r.labelStyle }}">{{ r.label }}</span></div></sc-for>
+                <sc-if value="{{ tr.hasPoly }}"><svg style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none" sc-camel-view-box="0 0 100 100" sc-camel-preserve-aspect-ratio="none"><polyline points="{{ tr.poly }}" fill="none" stroke="{{ tr.polyColor }}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></polyline></svg></sc-if>
+                <sc-if value="{{ tr.empty }}"><span style="position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:11px;color:#bdb3a4">{{ tr.emptyText }}</span></sc-if>
+                <sc-for list="{{ tr.points }}" as="pt" hint-placeholder-count="2"><div><div class="hactt-ev" style="{{ pt.hitStyle }}" sc-camel-on-mouse-enter="{{ pt.onEnter }}" sc-camel-on-mouse-leave="{{ pt.onLeave }}" sc-camel-on-click="{{ pt.onTap }}"><span style="{{ pt.dotStyle }}"></span></div><span style="{{ pt.labelStyle }}">{{ pt.label }}</span></div></sc-for>
+                <div style="{{ tlNowStyle }}"></div>
+              </div>
+            </div>
+          </sc-for>
+          <div></div>
+          <div style="position:relative;height:16px;border-top:1px solid #d8cdbb;margin-top:0">
+            <sc-for list="{{ tlTicks }}" as="t" hint-placeholder-count="6"><span style="{{ t.style }}">{{ t.label }}</span></sc-for>
+          </div>
+          <div style="font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#a59a8d;padding-top:7px">Due</div>
+          <div style="{{ tlDueH }}">
+            <sc-for list="{{ tlDues }}" as="d" hint-placeholder-count="3"><div><div style="{{ d.pinStyle }}"></div><span class="hactt-ev" style="{{ d.style }}" sc-camel-on-mouse-enter="{{ d.onEnter }}" sc-camel-on-mouse-leave="{{ d.onLeave }}" sc-camel-on-click="{{ d.onTap }}">{{ d.label }}</span></div></sc-for>
+          </div>
+        </div>
+      </div>
+      </sc-if>
+    </div>
+    </div>
+  </header>
+  <sc-if value="{{ hasTip }}">
+    <div style="{{ tipStyle }}">
+      <div style="display:flex;align-items:center;gap:7px;font-weight:800;font-size:12.5px;margin-bottom:4px"><span style="{{ tipDotStyle }}"></span>{{ tipTitle }}</div>
+      <sc-for list="{{ tipLines }}" as="ln" hint-placeholder-count="3"><div style="{{ ln.style }}">{{ ln.text }}</div></sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ edOpen }}">
+    <div class="hactt-ed" style="{{ edBoxStyle }}">
+      <div style="display:flex;align-items:flex-start;gap:8px">
+        <div style="flex:1;min-width:0">
+          <div style="font-family:'Source Serif 4',serif;font-size:15.5px;font-weight:700;line-height:1.25">{{ edTitle }}</div>
+          <sc-if value="{{ edSub }}"><div style="font-size:11.5px;color:#8a7f70;margin-top:2px">{{ edSub }}</div></sc-if>
+        </div>
+        <button sc-camel-on-click="{{ onEdClose }}" style="border:none;background:transparent;color:#a59a8d;font-size:20px;line-height:1;cursor:pointer" title="Close (Esc)">×</button>
+      </div>
+      <sc-if value="{{ edIsGas }}">
+        <sc-if value="{{ edHasSrcs }}"><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ edSrcs }}" as="o" hint-placeholder-count="3"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></sc-if>
+        <sc-if value="{{ edIsBaby }}"><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ edTypes }}" as="o" hint-placeholder-count="3"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></sc-if>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:7px">
+          <label style="display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70">pH<input class="hactt-in" inputmode="decimal" autocomplete="off" value="{{ edPh }}" sc-camel-on-input="{{ onEdPh }}" sc-camel-on-key-down="{{ edKey }}" placeholder="7.05" style="width:100%;min-width:0;font-size:17px;font-weight:600;text-align:center"></label>
+          <label style="display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70">pCO₂<input class="hactt-in" inputmode="decimal" autocomplete="off" value="{{ edPco2 }}" sc-camel-on-input="{{ onEdPco2 }}" sc-camel-on-key-down="{{ edKey }}" placeholder="mmHg" style="width:100%;min-width:0;font-size:17px;font-weight:600;text-align:center"></label>
+          <label style="display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70">Base excess<span style="display:flex;gap:4px"><button sc-camel-on-click="{{ onEdBeFlip }}" style="flex:0 0 34px;border:1px solid #e0c9bd;background:#f7ece6;color:#9c5238;border-radius:9px;font-size:18px;font-weight:700;cursor:pointer">{{ edBeSign }}</button><input class="hactt-in" inputmode="decimal" autocomplete="off" value="{{ edBe }}" sc-camel-on-input="{{ onEdBe }}" sc-camel-on-key-down="{{ edKey }}" placeholder="mmol/L" style="flex:1;min-width:0;width:100%;font-size:17px;font-weight:600;text-align:center"></span></label>
+        </div>
+        <span style="{{ edGasClassStyle }}">{{ edGasClass }}</span>
+      </sc-if>
+      <sc-if value="{{ edIsSar }}">
+        <div style="display:flex;align-items:center;gap:10px"><span style="min-width:40px;height:40px;border-radius:10px;background:#6b5ea8;color:#fff;font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 10px">{{ edSarScore }}</span><span style="font-size:12.5px;font-weight:600;color:#4a443d;line-height:1.35">{{ edSarNote }}</span></div>
+        <sc-for list="{{ edSarRows }}" as="r" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid #f1ead5">
+            <span style="flex:0 0 128px;font-size:12px;font-weight:700;color:#4a443d">{{ r.label }}</span>
+            <div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+          </div>
+        </sc-for>
+      </sc-if>
+      <sc-if value="{{ edIsOpts }}"><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ edOpts }}" as="o" hint-placeholder-count="3"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></sc-if>
+      <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+        <sc-if value="{{ edIsEntry }}"><label style="display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70">Value · {{ edUnit }}<input id="hactt-ed-val" class="hactt-in" autocomplete="off" value="{{ edVal }}" sc-camel-on-input="{{ onEdVal }}" sc-camel-on-key-down="{{ edKey }}" placeholder="{{ edPlaceholder }}" style="width:130px;font-size:18px;font-weight:600;text-align:center"></label></sc-if>
+        <sc-if value="{{ edShowTime }}"><label style="display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70">{{ edTimeLabel }}<input type="time" class="hactt-in" value="{{ edTime }}" sc-camel-on-change="{{ onEdTime }}" sc-camel-on-key-down="{{ edKey }}" style="font-size:16px;font-weight:600"></label></sc-if>
+      </div>
+      <sc-if value="{{ edHasErr }}"><div style="font-size:12.5px;font-weight:700;color:#9c5238">{{ edErr }}</div></sc-if>
+      <sc-if value="{{ edIsMsg }}"><div></div></sc-if>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <sc-if value="{{ edCanDelete }}"><button sc-camel-on-click="{{ onEdDelete }}" style="{{ edDelStyle }}">{{ edDelLabel }}</button></sc-if>
+        <span style="flex:1"></span>
+        <button sc-camel-on-click="{{ onEdClose }}" style="border:1px solid #e0d6c5;background:#fff;color:#4a443d;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:600;cursor:pointer">Cancel</button>
+        <sc-if value="{{ edCanSave }}"><button sc-camel-on-click="{{ onEdSave }}" style="border:none;background:#2c2825;color:#fff;border-radius:9px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer">{{ edSaveLabel }}</button></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isHie }}">
+  <section id="hactt-entry" style="max-width:1200px;margin:0 auto;padding:14px 22px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start">
+    <div id="hactt-gases" style="flex:1 1 430px;min-width:0;background:#fdfbf7;border:1px solid #e6ddd0;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(70,50,25,.05)">
+      <button sc-camel-on-click="{{ onToggleGasCard }}" style="width:100%;display:flex;align-items:baseline;gap:10px;padding:11px 15px;background:transparent;border:none;cursor:pointer;text-align:left" style-hover="background:#faf6ef">
+        <span style="font-family:'Source Serif 4',serif;font-size:16px;font-weight:700;color:#2c2825">Blood gases</span>
+        <span style="{{ gasHeadNoteStyle }}">{{ gasHeadNote }}</span>
+        <span style="{{ gasChevStyle }}">⌄</span>
+      </button>
+      <sc-if value="{{ gasCardOpen }}">
+        <div style="padding:10px 12px 12px;border-top:1px solid #f1ead5;display:flex;flex-direction:column;gap:8px;background:#f7f2ea">
+<div style="display:flex;flex-direction:column;gap:6px">
+  <sc-for list="{{ gasPanel.items }}" as="g" hint-placeholder-count="2">
+    <div style="{{ g.rowStyle }}">
+      <div style="flex:0 0 112px;display:flex;flex-direction:column;gap:1px">
+        <span style="font-size:13.5px;font-weight:700;color:#2c2825">{{ g.label }}</span>
+        <span style="font-size:11.5px;color:#a59a8d">{{ g.sub }}</span>
+      </div>
+      <span style="flex:1 1 130px;font-size:15px;font-weight:600;color:#2c2825;font-variant-numeric:tabular-nums">{{ g.vals }}</span>
+      <sc-if value="{{ g.hasFlag }}"><span style="{{ g.flagStyle }}">{{ g.flag }}</span></sc-if>
+      <button sc-camel-on-click="{{ g.onEdit }}" style="border:1px solid #cfe0d4;background:#e7efe9;color:#3f6b52;border-radius:8px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer">Edit</button>
+      <button sc-camel-on-click="{{ g.onRemove }}" title="Remove" style="border:1px solid #e6ddd0;background:#fff;color:#b07a63;border-radius:8px;padding:6px 9px;font-size:12px;cursor:pointer">✕</button>
+    </div>
+  </sc-for>
+  <sc-if value="{{ gasPanel.noItems }}"><div style="font-size:12.5px;color:#a59a8d;padding:2px 4px">No gases saved yet.</div></sc-if>
+</div>
+<div style="background:#fff;border:1px solid #d8cdbb;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+    <sc-for list="{{ gasPanel.srcs }}" as="o" hint-placeholder-count="3"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+    <sc-if value="{{ gasPanel.isBaby }}">
+      <span style="width:1px;height:26px;background:#e6ddd0;margin:0 4px"></span>
+      <sc-for list="{{ gasPanel.types }}" as="o" hint-placeholder-count="3"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for>
+      <input type="time" value="{{ gasPanel.time }}" sc-camel-on-change="{{ gasPanel.onTime }}" title="Leave blank to use the time you save" style="font-family:inherit;font-size:15px;font-weight:600;color:#2c2825;background:#fff;border:1px solid #d8cdbb;border-radius:9px;padding:8px 8px">
+    </sc-if>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+    <label style="flex:1 1 84px;max-width:120px;display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70;text-align:center">pH
+      <input id="{{ gasPanel.phId }}" type="text" inputmode="decimal" autocomplete="off" value="{{ gasPanel.ph }}" sc-camel-on-input="{{ gasPanel.onPh }}" sc-camel-on-key-down="{{ gasPanel.onKey }}" placeholder="pH" style="{{ gasPanel.inStyle }}">
+    </label>
+    <label style="flex:1 1 84px;max-width:120px;display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70;text-align:center">pCO₂
+      <input type="text" inputmode="decimal" autocomplete="off" value="{{ gasPanel.pco2 }}" sc-camel-on-input="{{ gasPanel.onPco2 }}" sc-camel-on-key-down="{{ gasPanel.onKey }}" placeholder="mmHg" style="{{ gasPanel.inStyle }}">
+    </label>
+    <div style="flex:1 1 130px;max-width:160px;display:flex;flex-direction:column;gap:3px">
+      <span style="font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70;text-align:center">Base excess</span>
+      <div style="display:flex;gap:4px">
+        <button sc-camel-on-click="{{ gasPanel.onBeFlip }}" title="Tap to switch sign" style="{{ gasPanel.beSignStyle }}">{{ gasPanel.beSign }}</button>
+        <input type="text" inputmode="decimal" autocomplete="off" value="{{ gasPanel.beMag }}" sc-camel-on-input="{{ gasPanel.onBe }}" sc-camel-on-key-down="{{ gasPanel.onKey }}" placeholder="mmol/L" style="{{ gasPanel.inStyle }}">
+      </div>
+    </div>
+    <div style="flex:1 1 200px;display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;min-height:46px">
+      <sc-if value="{{ gasPanel.hasDraftFlag }}"><span style="{{ gasPanel.draftFlagStyle }}">{{ gasPanel.draftFlag }}</span></sc-if>
+      <sc-if value="{{ gasPanel.canCancel }}"><button sc-camel-on-click="{{ gasPanel.onCancel }}" style="border:none;background:transparent;color:#8a7f70;font-size:13px;font-weight:600;cursor:pointer;padding:6px">Cancel</button></sc-if>
+      <button sc-camel-on-click="{{ gasPanel.onSave }}" style="border:none;background:#5f8d75;color:#fff;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer" style-hover="background:#557e69">{{ gasPanel.saveLabel }}</button>
+    </div>
+  </div>
+  <sc-if value="{{ gasPanel.hasErr }}"><div style="font-size:12.5px;font-weight:700;color:#9c5238;background:#fbefe9;border-radius:8px;padding:7px 10px">{{ gasPanel.err }}</div></sc-if>
+  <div style="font-size:11.5px;color:#a59a8d">Nothing counts until you save · Enter saves · BE defaults to − (tap to flip) · 705 → 7.05 · baby gas time = now if left blank</div>
+</div>
+        </div>
+      </sc-if>
+    </div>
+    <div id="hactt-sarnat" style="flex:1 1 430px;min-width:0;background:#fdfbf7;border:1px solid #e6ddd0;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(70,50,25,.05)">
+      <button sc-camel-on-click="{{ onToggleSarCard }}" style="width:100%;display:flex;align-items:baseline;gap:10px;padding:11px 15px;background:transparent;border:none;cursor:pointer;text-align:left" style-hover="background:#faf6ef">
+        <span style="font-family:'Source Serif 4',serif;font-size:16px;font-weight:700;color:#2c2825">Modified Sarnat evaluation</span>
+        <span style="{{ sarHeadNoteStyle }}">{{ sarHeadNote }}</span>
+        <span style="{{ sarChevStyle }}">⌄</span>
+      </button>
+      <sc-if value="{{ sarCardOpen }}">
+        <div id="hactt-sarnat-grid" style="padding:4px 14px 13px;border-top:1px solid #f1ead5">
+        <sc-for list="{{ sar.sarnatRows }}" as="row" hint-placeholder-count="6">
+          <div class="hactt-sar-row" style="display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid #ece0cf">
+            <div style="flex:0 0 118px;font-size:12px;font-weight:600;color:#4a443d;line-height:1.2">{{ row.label }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0">
+              <sc-for list="{{ row.opts }}" as="o" hint-placeholder-count="3">
+                <button title="{{ o.full }}" sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}" style-hover="border-color:#5f8d75">{{ o.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+        <div style="margin-top:12px;padding-top:11px;border-top:2px solid #e0d6c5">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px">
+            <div style="font-family:'Source Serif 4',serif;font-size:14.5px;font-weight:600;color:#2c2825">{{ sar.sarnatSummary }}</div>
+            <div style="{{ sar.sarnatScoreStyle }}">{{ sar.sarnatTotal }}</div>
+          </div>
+          <sc-if value="{{ sar.sEditing }}"><div style="margin-top:10px;font-size:12.5px;font-weight:700;color:#3f6b52;background:#e7efe9;border-radius:8px;padding:7px 10px">{{ sar.sEditText }}</div></sc-if>
+          <sc-if value="{{ sar.sarnatComplete }}">
+            <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:11px">
+              <label style="display:flex;flex-direction:column;gap:3px;font-size:10px;color:#8a7f70;letter-spacing:.06em;text-transform:uppercase;font-weight:700">Time performed
+                <input type="time" value="{{ sar.sTimeValue }}" sc-camel-on-change="{{ sar.onSTime }}" style="font-family:inherit;font-size:14px;font-variant-numeric:tabular-nums;color:#2c2825;background:#fff;border:1px solid #e6ddd0;border-radius:8px;padding:6px 9px">
+              </label>
+              <span style="font-size:12px;color:#8a7f70;padding-bottom:8px">{{ sar.sHolHint }}</span>
+              <span style="flex:1"></span>
+              <sc-if value="{{ sar.sEditing }}"><button sc-camel-on-click="{{ sar.onCancelSarnatEdit }}" style="border:1px solid #e0d6c5;background:#fff;color:#6f665c;border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer">Cancel</button></sc-if>
+              <button sc-camel-on-click="{{ sar.onLogSarnat }}" style="border:1px solid #5f8d75;background:#5f8d75;color:#fff;border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer" style-hover="background:#557e69">{{ sar.sLogLabel }}</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ sar.sHasErr }}"><div style="margin-top:8px;font-size:12.5px;font-weight:700;color:#9c5238">{{ sar.sErr }}</div></sc-if>
+          <sc-if value="{{ sar.hasSarnatLog }}">
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:12px">
+              <span style="font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a7f70">Logged evaluations · tap Edit to change findings or time</span>
+              <sc-for list="{{ sar.sarnatLogRows }}" as="lr" hint-placeholder-count="1">
+                <div style="{{ lr.rowStyle }}">
+                  <span style="font-size:13px;font-weight:700;color:#2c2825;flex:0 0 100px">{{ lr.label }}</span>
+                  <span style="font-size:13px;color:#4a443d;font-variant-numeric:tabular-nums;flex:1 1 160px">{{ lr.when }}</span>
+                  <span style="font-size:13px;font-weight:700;color:#3f6b52">{{ lr.score }}</span>
+                  <button sc-camel-on-click="{{ lr.onEdit }}" style="border:1px solid #cfe0d4;background:#e7efe9;color:#3f6b52;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer">Edit</button>
+                  <button sc-camel-on-click="{{ lr.onDelete }}" style="{{ lr.delStyle }}">{{ lr.delLabel }}</button>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+        </div>
+      </sc-if>
+    </div>
+  </section>
+  </sc-if>
+
+  <section style="max-width:1200px;margin:0 auto;padding:12px 22px 0;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">
+      <div style="{{ verdictStyle }}">
+        <span style="{{ verdictKickerStyle }}">{{ verdictKicker }}</span>
+        <div style="{{ verdictTitleStyle }}">{{ verdictTitle }}</div>
+        <div style="{{ verdictDetailStyle }}">{{ verdictDetail }}</div>
+        <sc-if value="{{ hasVerdictEvent }}"><div style="{{ verdictEventStyle }}">{{ verdictEvent }}</div></sc-if>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+          <sc-for list="{{ verdictSteps }}" as="v" hint-placeholder-count="3">
+            <span style="{{ v.style }}"><span style="{{ v.glyphStyle }}">{{ v.glyph }}</span>{{ v.label }}</span>
+          </sc-for>
+        </div>
+      </div>
+      <div style="flex:1 1 360px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#e6ddd0;border:1px solid #e6ddd0;border-radius:14px;overflow:hidden">
+        <sc-for list="{{ stats }}" as="k" hint-placeholder-count="4">
+          <div style="{{ k.style }}">
+            <span style="{{ k.labelStyle }}">{{ k.label }}</span>
+            <span style="font-size:17px;font-weight:700;color:#2c2825;font-variant-numeric:tabular-nums;line-height:1.2">{{ k.value }}</span>
+            <span style="{{ k.noteStyle }}">{{ k.note }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{ hasNext }}">
+      <div style="background:#fdfbf7;border:1px solid #e6ddd0;border-radius:14px;padding:12px 14px">
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:9px">
+          <span style="font-family:'Source Serif 4',serif;font-size:16px;font-weight:700;color:#2c2825;white-space:nowrap">Do next</span>
+          <span style="font-size:11.5px;color:#a59a8d">overdue first · then missing decision data · then time-critical tasks</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:8px">
+          <sc-for list="{{ nextShown }}" as="x" hint-placeholder-count="3">
+            <div style="{{ x.rowStyle }}">
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:13px;font-weight:600;line-height:1.3;color:#2c2825">{{ x.text }}</span>
+                <span style="{{ x.subStyle }}">{{ x.sub }}</span>
+              </div>
+              <sc-if value="{{ x.hasGo }}"><button sc-camel-on-click="{{ x.onGo }}" style="{{ goStyle }}">Open</button></sc-if>
+              <button class="hactt-ev" sc-camel-on-click="{{ x.onAct }}" style="{{ x.actStyle }}">{{ x.actLabel }}</button>
+              <sc-if value="{{ x.canDismiss }}"><button sc-camel-on-click="{{ x.onDismiss }}" title="Dismiss" style="border:none;background:transparent;color:#c2b8a8;font-size:17px;line-height:1;padding:0 2px;cursor:pointer">×</button></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ hasNextMore }}"><div style="font-size:11.5px;color:#a59a8d;margin-top:8px">{{ nextMoreText }}</div></sc-if>
+      </div>
+    </sc-if>
+  </section>
+
+
+  <div style="max-width:860px;margin:0 auto;padding:16px 22px 4px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+      <span style="font-size:12.5px;color:#6f665c">{{ overallText }}</span>
+      <span style="font-size:12.5px;font-weight:600;color:#5f8d75">{{ overallPct }}%</span>
+    </div>
+    <div style="height:6px;background:#e9e1d4;border-radius:999px;overflow:hidden">
+      <div style="{{ overallFillStyle }}"></div>
+    </div>
+  </div>
+
+  <main style="{{ containerStyle }}">
+    <sc-if value="{{ hasRoleBar }}">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px 2px 0">
+        <span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a7f70;margin-right:4px">Show tasks for</span>
+        <sc-for list="{{ roleChips }}" as="r" hint-placeholder-count="5"><button sc-camel-on-click="{{ r.onClick }}" style="{{ r.style }}">{{ r.label }}</button></sc-for>
+        <span style="font-size:11.5px;color:#a59a8d;margin-left:4px">{{ roleBarNote }}</span>
+      </div>
+    </sc-if>
+    <sc-for list="{{ rows }}" as="s" hint-placeholder-count="6">
+      <div id="{{ s.domId }}" style="{{ s.tileStyle }}" sc-camel-on-drag-over="{{ s.onRowDragOver }}" sc-camel-on-drag-enter="{{ s.onRowDragEnter }}" sc-camel-on-drop="{{ s.onRowDrop }}">
+        <button sc-camel-on-click="{{ s.onToggle }}" style="{{ s.headerStyle }}" style-hover="background:#faf6ef">
+          <span draggable="true" sc-camel-on-drag-start="{{ s.onGripDragStart }}" sc-camel-on-drag-end="{{ s.onGripDragEnd }}" sc-camel-on-click="{{ s.onGripClick }}" title="Drag to reprioritize" style="flex:0 0 auto;cursor:grab;color:#c2b8a8;font-size:15px;line-height:1;padding:2px 3px;letter-spacing:-2px;user-select:none">⠿</span>
+          <div style="{{ s.numStyle }}">{{ s.n }}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-family:'Source Serif 4',serif;font-size:16px;font-weight:600;letter-spacing:-.005em;line-height:1.2">{{ s.title }}</div>
+            <div style="font-size:11.5px;color:#a59a8d;margin-top:1px">{{ s.window }}</div>
+            <sc-if value="{{ s.headerNote }}"><div style="{{ s.headerNoteStyle }}">{{ s.headerNote }}</div></sc-if>
+          </div>
+          <div style="display:flex;align-items:center;gap:9px">
+            <sc-if value="{{ s.hasPill }}"><span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b5ea8;background:#eceaf6;border-radius:999px;padding:3px 9px;white-space:nowrap">{{ s.pill }}</span></sc-if>
+            <sc-if value="{{ s.allDone }}"><span style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#3f6b52;background:#e7efe9;border-radius:999px;padding:3px 9px">Clear</span></sc-if>
+            <div style="position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center">
+              <svg width="34" height="34" sc-camel-view-box="0 0 34 34"><circle cx="17" cy="17" r="13" fill="none" stroke="#ece4d6" stroke-width="3"></circle><circle cx="17" cy="17" r="13" fill="none" stroke="{{ s.ringColor }}" stroke-width="3" stroke-linecap="round" stroke-dasharray="{{ s.ringC }}" stroke-dashoffset="{{ s.ringOffset }}" transform="rotate(-90 17 17)"></circle></svg>
+              <span style="position:absolute;font-size:9.5px;font-weight:600;color:#6f665c">{{ s.countText }}</span>
+            </div>
+            <span style="{{ s.chevStyle }}">⌄</span>
+          </div>
+        </button>
+        <sc-if value="{{ s.expanded }}">
+          <div style="padding:3px 14px 14px">
+            <sc-if value="{{ s.algo }}">
+              <div style="margin:0 0 12px;background:#fdfbf7;border:1px solid #e9e1d4;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(70,50,25,.05)">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 15px;background:#eef3ee;border-bottom:1px solid #e2ebe4">
+                  <div style="flex:0 0 auto;width:30px;height:30px;border-radius:9px;background:#5f8d75;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px">❄</div>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-family:'Source Serif 4',serif;font-size:15.5px;font-weight:700;color:#2c2825;line-height:1.15">Therapeutic Hypothermia — Eligibility Algorithm</div>
+                    <div style="font-size:11.5px;color:#8a7f70;margin-top:1px">Work top to bottom · every step must be met to qualify</div>
+                  </div>
+                  <span style="flex:0 0 auto;font-size:11px;font-weight:700;color:#3f6b52;background:#e7efe9;border:1px solid #cfe0d4;border-radius:999px;padding:3px 10px;white-space:nowrap">Jan 2024</span>
+                </div>
+                <div style="padding:14px 15px">
+
+                  <div style="background:#f7f2ea;border:1px solid #ece4d6;border-radius:12px;padding:12px 14px">
+                    <div style="font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a7f70;margin-bottom:9px">Step 1 · Entry criteria — all three required</div>
+                    <sc-if value="{{ s.algoNotEligible }}">
+                      <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px;background:#f2e2da;border:1px solid #e0c9bd;border-radius:10px;padding:9px 12px">
+                        <span style="flex:0 0 auto;font-size:16px;line-height:1">⛔</span>
+                        <div style="font-size:12.5px;font-weight:700;color:#9c5238;line-height:1.3">{{ s.algoNotEligibleText }}</div>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ s.algoDiscuss }}">
+                      <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px;background:#f6ecd6;border:1px solid #ecdcb8;border-radius:10px;padding:9px 12px">
+                        <span style="flex:0 0 auto;font-size:16px;line-height:1">⚠</span>
+                        <div style="font-size:12.5px;font-weight:700;color:#8a6620;line-height:1.3">{{ s.algoDiscussText }}</div>
+                      </div>
+                    </sc-if>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px">
+                      <div style="{{ s.gaGateCardStyle }}">
+                        <div style="font-size:10px;color:#8a7f70;font-weight:700;letter-spacing:.04em;text-transform:uppercase">Gestational age</div>
+                        <div style="{{ s.gaGateValueStyle }}">{{ s.gaGateValue }}</div>
+                        <div style="{{ s.gaGateNoteStyle }}">{{ s.gaGateNote }}</div>
+                      </div>
+                      <div style="{{ s.bwGateCardStyle }}">
+                        <div style="font-size:10px;color:#8a7f70;font-weight:700;letter-spacing:.04em;text-transform:uppercase">Birth weight</div>
+                        <div style="{{ s.bwGateValueStyle }}">{{ s.bwGateValue }}</div>
+                        <div style="{{ s.bwGateNoteStyle }}">{{ s.bwGateNote }}</div>
+                      </div>
+                      <div style="{{ s.ageGateCardStyle }}">
+                        <div style="font-size:10px;color:#8a7f70;font-weight:700;letter-spacing:.04em;text-transform:uppercase">Age</div>
+                        <div style="{{ s.ageGateValueStyle }}">{{ s.ageGateValue }}</div>
+                        <div style="{{ s.ageGateNoteStyle }}">{{ s.ageGateNote }}</div>
+                      </div>
+                    </div>
+                    <div style="font-size:11.5px;color:#9c5238;font-weight:600;margin-top:9px">BW &lt; 1.8 kg or GA &lt; 35 wk → not a cooling candidate · 35 0/7–35 6/7 → discuss with family / cooling center</div>
+                  </div>
+
+                  <div style="text-align:center;color:#c2b8a8;font-size:17px;line-height:1;padding:6px 0">↓</div>
+
+                  <div style="background:#f7f2ea;border:1px solid #ece4d6;border-radius:12px;padding:12px 14px">
+                    <div style="font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a7f70;margin-bottom:9px">Step 2 · Physiologic criterion — satisfy A, B, or C</div>
+                    <div style="{{ s.physioVerdictStyle }}">
+                      <span style="flex:0 0 auto;font-size:15px;line-height:1">{{ s.physioVerdictIcon }}</span>
+                      <div style="font-size:12.5px;font-weight:700;line-height:1.35">{{ s.physioVerdictText }}</div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px">
+                      <div style="{{ s.physioAStyle }}">
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+                          <div style="font-size:13px;font-weight:700;color:#2c2825">A · Severe acidosis</div>
+                          <span style="{{ s.physioABadgeStyle }}">{{ s.physioABadge }}</span>
+                        </div>
+                        <div style="font-size:12.5px;color:#5a5149;margin-top:5px;line-height:1.45">pH ≤ 7.0 or BE ≤ −16 mmol/L<br><span style="color:#9a8f81">cord or initial infant gas</span></div>
+                      </div>
+                      <div style="{{ s.physioBStyle }}">
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+                          <div style="font-size:13px;font-weight:700;color:#2c2825">B · Moderate acidosis</div>
+                          <span style="{{ s.physioBBadgeStyle }}">{{ s.physioBBadge }}</span>
+                        </div>
+                        <div style="font-size:12.5px;color:#5a5149;margin-top:5px;line-height:1.45">pH 7.01–7.15 or BE −10 to −15.9<br><span style="color:#9a8f81">cord or initial infant gas</span></div>
+                      </div>
+                      <div style="{{ s.physioCStyle }}">
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+                          <div style="font-size:13px;font-weight:700;color:#2c2825">C · No gas obtained</div>
+                          <span style="{{ s.physioCBadgeStyle }}">{{ s.physioCBadge }}</span>
+                        </div>
+                        <div style="font-size:12.5px;color:#5a5149;margin-top:5px;line-height:1.45">Proceed on clinical history alone</div>
+                      </div>
+                    </div>
+                    <div style="{{ s.physioDStyle }}">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+                        <div style="font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a6620">D · Required for B &amp; C — one of each</div>
+                        <span style="{{ s.physioDBadgeStyle }}">{{ s.physioDBadge }}</span>
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;gap:14px">
+                        <div style="flex:1;min-width:230px">
+                          <div style="font-size:11.5px;font-weight:700;color:#2c2825;margin-bottom:6px">Acute perinatal event <span style="color:#9a8f81;font-weight:600">· tap any</span></div>
+                          <div style="display:flex;flex-wrap:wrap;gap:5px">
+                            <sc-for list="{{ s.perinatalChips }}" as="c" hint-placeholder-count="9">
+                              <button sc-camel-on-click="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</button>
+                            </sc-for>
+                          </div>
+                        </div>
+                        <div style="flex:1;min-width:230px">
+                          <div style="font-size:11.5px;font-weight:700;color:#2c2825;margin-bottom:6px">AND significant resuscitation <span style="color:#9a8f81;font-weight:600">· tap any</span></div>
+                          <div style="display:flex;flex-wrap:wrap;gap:6px">
+                            <sc-for list="{{ s.sigResusBtns }}" as="b" hint-placeholder-count="2">
+                              <button sc-camel-on-click="{{ b.onClick }}" style="{{ b.style }}">{{ b.label }}</button>
+                            </sc-for>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="text-align:center;color:#c2b8a8;font-size:17px;line-height:1;padding:6px 0">↓</div>
+
+                  <div style="background:#f7f2ea;border:1px solid #ece4d6;border-radius:12px;padding:12px 14px">
+                    <div style="font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a7f70;margin-bottom:9px">Step 3 · Neurologic criterion → cooling decision</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px">
+                      <div style="flex:1;min-width:240px;background:#e7efe9;border:1px solid #bcd4c4;border-radius:11px;padding:12px 14px">
+                        <div style="font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#3f6b52;margin-bottom:6px">✓ Initiate hypothermia</div>
+                        <div style="font-size:13px;color:#2c2825;line-height:1.5">Seizures — <b>or</b> — lethargy, stupor or coma <b>and</b> ≥ 2 signs of moderate/severe encephalopathy (incl. abnormal aEEG/EEG)</div>
+                      </div>
+                      <div style="flex:1;min-width:240px;background:#f6ecd6;border:1px solid #ecdcb8;border-radius:11px;padding:12px 14px">
+                        <div style="font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#8a6620;margin-bottom:6px">May initiate — team discretion</div>
+                        <div style="font-size:13px;color:#2c2825;line-height:1.5">1–2 signs of moderate/severe encephalopathy (incl. abnormal aEEG/EEG)</div>
+                      </div>
+                    </div>
+                    <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fdfbf7;border:1px solid #e9e1d4;border-radius:11px;padding:10px 13px">
+                      <div style="flex:1 1 240px;min-width:0">
+                        <div style="font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a7f70">Modified Sarnat evaluation <span style="color:#bdb3a4;font-weight:600;text-transform:none;letter-spacing:0">· scored in the card at the top of the page</span></div>
+                        <div style="font-size:13.5px;font-weight:600;color:#2c2825;margin-top:3px;line-height:1.4">{{ s.neuroLine }}</div>
+                      </div>
+                      <button sc-camel-on-click="{{ s.onGoSarnat }}" style="border:1px solid #cfe0d4;background:#e7efe9;color:#3f6b52;border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap" style-hover="background:#dcebe1">{{ s.goSarnatLabel }}</button>
+                    </div>
+                    <div style="margin-top:9px;font-size:11.5px;color:#6f665c;line-height:1.5">Abnormal aEEG/EEG: moderately abnormal background (upper margin &gt; 10 μV, lower margin &lt; 5 μV) or severely abnormal (upper margin &lt; 10 μV), and/or electrographic seizures.</div>
+                    <sc-if value="{{ s.sarnatZero }}">
+                      <div style="margin-top:9px;background:#f6ecd6;border:1px solid #ecdcb8;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:700;color:#8a6620;line-height:1.35">Less likely cooling candidate unless seizures appear or exam changes</div>
+                    </sc-if>
+                  </div>
+
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ s.phones }}">
+              <div style="padding:10px 11px;margin:0 0 10px;background:#f7f2ea;border:1px solid #ece4d6;border-radius:10px">
+                <div style="font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70;margin-bottom:7px">Cooling center referrals</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                  <sc-for list="{{ phoneList }}" as="p" hint-placeholder-count="3">
+                    <a href="{{ p.href }}" style="display:inline-flex;align-items:center;gap:8px;padding:5px 10px;background:#fdfbf7;border:1px solid #e9e1d4;border-radius:8px;text-decoration:none;color:#2c2825;font-size:12.5px">
+                      <span style="font-weight:700;letter-spacing:.02em">{{ p.name }}</span>
+                      <span style="color:#6f665c;font-variant-numeric:tabular-nums">{{ p.number }}</span>
+                    </a>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ s.hasRoleHidden }}"><div style="font-size:11.5px;color:#8a7f70;padding:2px 8px 6px">{{ s.roleHiddenText }}</div></sc-if>
+            <sc-for list="{{ s.activeItems }}" as="it" hint-placeholder-count="3">
+              <div style="{{ it.rowStyle }}">
+                <button sc-camel-on-click="{{ it.onToggle }}" style="{{ it.boxStyle }}" style-hover="border-color:#5f8d75">{{ it.boxGlyph }}</button>
+                <div style="flex:1;min-width:0">
+                  <sc-if value="{{ it.notEditing }}"><div style="{{ it.labelStyle }}">{{ it.label }}</div></sc-if>
+                  <sc-if value="{{ it.editing }}">
+                    <div style="display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap">
+                      <textarea class="hactt-in" rows="2" value="{{ it.editValue }}" sc-camel-on-input="{{ it.onEditInput }}" sc-camel-on-blur="{{ it.onEditCommit }}" sc-camel-on-key-down="{{ it.onEditKey }}" style="flex:1 1 260px;line-height:1.35;resize:vertical"></textarea>
+                      <button sc-camel-on-click="{{ it.onToggleCritical }}" style="{{ it.critBtnStyle }}">Time-critical</button>
+                      <button sc-camel-on-click="{{ it.onRemove }}" style="border:1px solid #e0c9bd;background:#f7ece6;color:#9c5238;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap">{{ it.removeLabel }}</button>
+                    </div>
+                    <sc-if value="{{ it.hasOrig }}">
+                      <div style="display:flex;align-items:flex-start;gap:8px;margin-top:4px">
+                        <span style="flex:1;font-size:11.5px;color:#8a7f70;line-height:1.35">Standard wording: {{ it.origText }}</span>
+                        <button sc-camel-on-click="{{ it.onRestoreText }}" style="border:none;background:transparent;color:#5f8d75;font-size:11.5px;font-weight:700;cursor:pointer;padding:0;white-space:nowrap">Restore standard</button>
+                      </div>
+                    </sc-if>
+                  </sc-if>
+                  <sc-if value="{{ it.hasMeta }}">
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center">
+                      <sc-if value="{{ it.hasRoles }}"><span style="font-size:11px;font-weight:800;letter-spacing:.04em;color:#2f5f8a;background:#e6eef6;border-radius:6px;padding:2px 7px">{{ it.roleText }}</span></sc-if>
+                      <sc-if value="{{ it.hasTrigger }}"><span style="font-size:10.5px;font-weight:800;letter-spacing:.03em;color:#8a6620;background:#f6ecd6;border-radius:6px;padding:2px 7px">{{ it.trigger }}</span></sc-if>
+                      <sc-if value="{{ it.isOptional }}"><span style="font-size:10.5px;font-weight:700;color:#8a7f70;background:#efe8dc;border-radius:6px;padding:2px 7px">optional</span></sc-if>
+                      <sc-if value="{{ it.hasFlag }}"><span style="font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#fff;background:#b16a51;border-radius:6px;padding:2px 7px">{{ it.flag }}</span></sc-if>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ it.isEntry }}">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px">
+                      <input class="hactt-in" autocomplete="off" inputmode="decimal" value="{{ it.valDraft }}" sc-camel-on-input="{{ it.onValInput }}" sc-camel-on-key-down="{{ it.onValKey }}" sc-camel-on-blur="{{ it.onValBlur }}" placeholder="{{ it.valPlaceholder }}" style="{{ it.valInStyle }}">
+                      <span style="font-size:13px;font-weight:700;color:#6f665c">{{ it.valUnit }}</span>
+                      <sc-if value="{{ it.hasHint }}"><span style="{{ it.valHintStyle }}">{{ it.valHint }}</span></sc-if>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ it.isText }}">
+                    <div style="margin-top:7px"><textarea class="hactt-in" rows="2" value="{{ it.valDraft }}" sc-camel-on-input="{{ it.onValInput }}" sc-camel-on-blur="{{ it.onValBlur }}" placeholder="{{ it.valPlaceholder }}" style="{{ it.valInStyle }}"></textarea></div>
+                  </sc-if>
+                  <sc-if value="{{ it.isOpts }}">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><sc-for list="{{ it.opts }}" as="o" hint-placeholder-count="3"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+                  </sc-if>
+                  <sc-if value="{{ it.hasValErr }}"><div style="font-size:12px;font-weight:700;color:#9c5238;margin-top:4px">{{ it.valErr }}</div></sc-if>
+                  <sc-if value="{{ it.hasLow }}"><div style="font-size:12.5px;font-weight:700;color:#9c5238;background:#fbefe9;border:1px solid #e6ccbf;border-radius:8px;padding:7px 10px;margin-top:6px">⚠ {{ it.lowText }}</div></sc-if>
+                  <sc-if value="{{ it.hasAlertNote }}"><div style="font-size:12.5px;font-weight:700;color:#8a4a2c;background:#fbefe9;border-left:3px solid #b16a51;border-radius:4px;padding:7px 10px;margin-top:5px">{{ it.alertNote }}</div></sc-if>
+                  <sc-if value="{{ it.note }}"><div style="font-size:12px;color:#6f665c;margin-top:4px;line-height:1.5;white-space:pre-line;background:#f7f2ea;border-left:2px solid #d8cdbb;border-radius:4px;padding:7px 10px">{{ it.note }}</div></sc-if>
+                  <sc-if value="{{ it.hasDetail }}">
+                    <button sc-camel-on-click="{{ it.onToggleDetail }}" style="margin-top:5px;border:none;background:transparent;color:#5f8d75;font-size:12px;font-weight:600;cursor:pointer;padding:2px 0;display:inline-flex;align-items:center;gap:4px">
+                      <span>{{ it.detailToggleLabel }}</span><span style="{{ it.detailChevStyle }}">⌄</span>
+                    </button>
+                    <sc-if value="{{ it.detailOpen }}"><div style="font-size:12px;color:#6f665c;margin-top:4px;line-height:1.5;white-space:pre-line;background:#f7f2ea;border-left:2px solid #d8cdbb;border-radius:4px;padding:7px 10px">{{ it.detail }}</div></sc-if>
+                  </sc-if>
+                  <sc-if value="{{ it.hasSarnatNotes }}">
+                    <div style="margin-top:8px;background:#f7f2ea;border:1px solid #ece4d6;border-radius:11px;padding:10px 12px">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px">
+                        <span style="font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a7f70">Logged modified Sarnat evaluations · for your note</span>
+                        <button sc-camel-on-click="{{ it.onCopySarnat }}" style="border:1px solid #cfe0d4;background:#e7efe9;color:#3f6b52;border-radius:8px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer" style-hover="background:#dcebe1">{{ it.copyLabel }}</button>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:7px">
+                        <sc-for list="{{ it.sarnatNotes }}" as="n" hint-placeholder-count="1">
+                          <div style="font-size:12.5px;color:#2c2825;line-height:1.55;background:#fdfbf7;border:1px solid #e9e1d4;border-radius:8px;padding:8px 10px;user-select:text;cursor:text;text-wrap:pretty">{{ n }}</div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ it.hasApgar }}">
+                    <div style="margin-top:8px;background:#f7f2ea;border:1px solid #ece4d6;border-radius:11px;padding:10px 12px;overflow-x:auto">
+                      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;min-width:360px">
+                        <div style="flex:0 0 96px"></div>
+                        <sc-for list="{{ it.apgar.colLabels }}" as="c" hint-placeholder-count="3">
+                          <div style="flex:1;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#8a7f70">{{ c }}</div>
+                        </sc-for>
+                      </div>
+                      <sc-for list="{{ it.apgar.rows }}" as="ar" hint-placeholder-count="5">
+                        <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #ece0cf;min-width:360px">
+                          <div style="flex:0 0 96px;font-size:12.5px;font-weight:600;color:#4a443d">{{ ar.label }}</div>
+                          <sc-for list="{{ ar.cells }}" as="cell" hint-placeholder-count="3">
+                            <div style="flex:1;display:flex;justify-content:center;gap:5px">
+                              <sc-for list="{{ cell.opts }}" as="o" hint-placeholder-count="3">
+                                <button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button>
+                              </sc-for>
+                            </div>
+                          </sc-for>
+                        </div>
+                      </sc-for>
+                      <div style="display:flex;align-items:center;gap:8px;padding-top:9px;margin-top:2px;border-top:2px solid #e0d6c5;min-width:360px">
+                        <div style="flex:0 0 96px;font-size:12.5px;font-weight:700;color:#2c2825">Total</div>
+                        <sc-for list="{{ it.apgar.totals }}" as="t" hint-placeholder-count="3">
+                          <div style="flex:1;text-align:center;font-size:17px;font-weight:700;color:#5f8d75;font-variant-numeric:tabular-nums">{{ t }}</div>
+                        </sc-for>
+                      </div>
+                      <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:11px;min-width:360px">
+                        <span style="font-size:11.5px;color:#a59a8d">Posts scores to the header</span>
+                        <button sc-camel-on-click="{{ it.apgar.onDone }}" style="border:1px solid #5f8d75;background:#5f8d75;color:#fff;border-radius:9px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:#557e69">Done</button>
+                      </div>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ it.hasTags }}">
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:7px">
+                      <sc-if value="{{ it.hasMark }}"><span style="font-size:11px;font-weight:600;color:#6b5ea8;background:#eceaf6;border-radius:999px;padding:3px 9px">{{ it.mark }}</span></sc-if>
+                      <sc-if value="{{ it.critical }}"><span style="font-size:11px;font-weight:600;color:#9c5238;background:#f2e2da;border-radius:999px;padding:3px 9px">Time-critical</span></sc-if>
+                      <sc-if value="{{ it.timerText }}"><span style="{{ it.timerStyle }}">{{ it.timerText }}</span></sc-if>
+                      <sc-if value="{{ it.locked }}"><span style="font-size:11px;font-weight:600;color:#a59a8d;background:#efe8dc;border-radius:999px;padding:3px 9px">Unlocks after {{ it.lockLabel }}</span></sc-if>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ s.hasHidden }}">
+              <div style="margin-top:8px;padding:8px 11px;background:#f7f2ea;border:1px dashed #d8cdbb;border-radius:10px">
+                <div style="font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8a7f70;margin-bottom:4px">Removed from this baby’s list · {{ s.hiddenCount }}</div>
+                <sc-for list="{{ s.hiddenItems }}" as="h" hint-placeholder-count="1">
+                  <div style="display:flex;align-items:flex-start;gap:10px;padding:3px 0">
+                    <span style="flex:1;min-width:0;font-size:12.5px;color:#8a7f70;line-height:1.35;text-decoration:line-through">{{ h.label }}</span>
+                    <button sc-camel-on-click="{{ h.onRestore }}" style="border:none;background:transparent;color:#5f8d75;font-size:12px;font-weight:700;cursor:pointer;padding:0;white-space:nowrap">Restore</button>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap">
+              <input class="hactt-in" type="text" autocomplete="off" maxlength="300" value="{{ s.addValue }}" sc-camel-on-input="{{ s.onAddInput }}" sc-camel-on-key-down="{{ s.onAddKey }}" placeholder="Add a to-do for this baby — no names or MRNs" style="flex:1 1 230px">
+              <button sc-camel-on-click="{{ s.onAdd }}" style="{{ s.addBtnStyle }}">+ Add</button>
+              <button sc-camel-on-click="{{ s.onToggleEdit }}" style="{{ s.editBtnStyle }}">{{ s.editLabel }}</button>
+            </div>
+            <sc-if value="{{ s.editing }}">
+              <div style="margin-top:8px;padding:9px 11px;background:#eceaf6;border:1px solid #d9d5ee;border-radius:10px;display:flex;flex-direction:column;gap:8px">
+                <div style="font-size:12px;color:#4b4279;line-height:1.4">{{ s.editNote }}</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <sc-if value="{{ s.isCustom }}">
+                    <input class="hactt-in" type="text" autocomplete="off" maxlength="80" value="{{ s.titleValue }}" sc-camel-on-input="{{ s.onTitleInput }}" sc-camel-on-blur="{{ s.onTitleCommit }}" sc-camel-on-key-down="{{ s.onTitleKey }}" placeholder="Card title" style="flex:1 1 200px;font-weight:600">
+                    <button sc-camel-on-click="{{ s.onRemoveCard }}" style="{{ s.removeCardStyle }}">{{ s.removeCardLabel }}</button>
+                  </sc-if>
+                  <sc-if value="{{ s.canReset }}">
+                    <button sc-camel-on-click="{{ s.onReset }}" style="{{ s.resetStyle }}">{{ s.resetLabel }}</button>
+                  </sc-if>
+                  <sc-if value="{{ s.canPromote }}">
+                    <button sc-camel-on-click="{{ s.onPromote }}" style="{{ s.promoteStyle }}">{{ s.promoteLabel }}</button>
+                  </sc-if>
+                </div>
+                <sc-if value="{{ s.hasPromoMsg }}"><div style="{{ s.promoMsgStyle }}">{{ s.promoMsg }}</div></sc-if>
+                <div style="display:none">
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ s.hasDone }}">
+              <button sc-camel-on-click="{{ s.onToggleTray }}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding:9px 11px;background:#f3eee5;border:none;border-radius:10px;cursor:pointer">
+                <span style="font-size:12px;font-weight:600;color:#8a7f70;letter-spacing:.02em">Done · {{ s.doneCount }}</span>
+                <span style="{{ s.trayChevStyle }}">⌄</span>
+              </button>
+              <sc-if value="{{ s.trayOpen }}">
+                <div style="display:flex;flex-direction:column;gap:2px;margin-top:5px">
+                  <sc-for list="{{ s.doneItems }}" as="it" hint-placeholder-count="1">
+                    <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 8px;border-radius:9px">
+                      <button sc-camel-on-click="{{ it.onToggle }}" style="flex:0 0 auto;width:20px;height:20px;margin-top:1px;border-radius:6px;border:2px solid #5f8d75;background:#5f8d75;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer">✓</button>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+                        <span style="font-size:13px;color:#aaa093;text-decoration:line-through;line-height:1.35">{{ it.label }}</span>
+                        <sc-if value="{{ it.hasVal }}"><span style="font-size:13px;font-weight:700;color:#2c2825">{{ it.valText }}</span></sc-if>
+                        <sc-if value="{{ it.hasLate }}"><span style="font-size:11.5px;font-weight:700;color:#9c5238">{{ it.lateText }}</span></sc-if>
+                      </div>
+                      <input type="time" value="{{ it.timeVal }}" sc-camel-on-change="{{ it.onTime }}" title="Time done — change if needed" style="flex:0 0 auto;font-family:inherit;font-size:13px;font-weight:600;color:#4a443d;background:#fff;border:1px solid #e6ddd0;border-radius:7px;padding:3px 6px">
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+    <div id="hactt-addcard" style="display:flex;flex-direction:column;gap:7px;padding:11px 13px;border:1px dashed #d3c8b6;border-radius:14px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <input class="hactt-in" type="text" autocomplete="off" maxlength="80" value="{{ newCardValue }}" sc-camel-on-input="{{ onNewCardInput }}" sc-camel-on-key-down="{{ onNewCardKey }}" placeholder="Add a card for this baby — e.g. Transport prep" style="flex:1 1 240px">
+        <button sc-camel-on-click="{{ onAddCard }}" style="{{ addCardBtnStyle }}">+ Add card</button>
+      </div>
+      <div style="font-size:11.5px;color:#a59a8d;line-height:1.45">List edits apply to this baby only and sync to everyone viewing this baby — the standard list starts clean for the next patient. Edits are logged without identifiers to help improve the tool.</div>
+    </div>
+  </main>
+</sc-if>
+
+
+<sc-if value="{{ fbOpen }}">
+  <div style="position:fixed;inset:0;z-index:100;background:rgba(44,40,37,.45);display:flex;align-items:center;justify-content:center;padding:16px">
+    <div style="width:100%;max-width:520px;background:#fdfbf7;border-radius:16px;padding:20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:baseline;gap:10px">
+        <div style="font-family:'Source Serif 4',serif;font-size:19px;font-weight:700;color:#2c2825">Feedback on HIE-NeuroSafe</div>
+        <span style="flex:1"></span>
+        <button sc-camel-on-click="{{ onCloseFeedback }}" style="border:none;background:transparent;color:#a59a8d;font-size:20px;cursor:pointer;line-height:1">×</button>
+      </div>
+      <div style="font-size:12.5px;color:#6f665c;line-height:1.45">What worked, what got in the way, what's missing. Goes to Dr. Sangoram. <b>Please don't include patient identifiers.</b></div>
+      <textarea value="{{ fbText }}" sc-camel-on-input="{{ onFbText }}" placeholder="Your comments" rows="6" style="font-family:inherit;font-size:15px;line-height:1.45;color:#2c2825;background:#fff;border:1px solid #d8cdbb;border-radius:10px;padding:10px 12px;resize:vertical"></textarea>
+      <input type="text" value="{{ fbName }}" sc-camel-on-input="{{ onFbName }}" placeholder="Your name / role (optional)" style="font-family:inherit;font-size:14px;color:#2c2825;background:#fff;border:1px solid #d8cdbb;border-radius:10px;padding:9px 12px">
+      <button sc-camel-on-click="{{ onFbCtx }}" style="display:flex;align-items:flex-start;gap:9px;border:none;background:transparent;cursor:pointer;text-align:left;padding:2px 0">
+        <span style="{{ fbCtxBoxStyle }}">{{ fbCtxGlyph }}</span>
+        <span style="font-size:12.5px;color:#4a443d;line-height:1.4">Include screen context <span style="color:#a59a8d">({{ fbCtxText }})</span></span>
+      </button>
+      <sc-if value="{{ fbHasErr }}"><div style="font-size:12.5px;font-weight:700;color:#9c5238">{{ fbErr }}</div></sc-if>
+      <sc-if value="{{ fbSent }}"><div style="font-size:13px;font-weight:700;color:#3f6b52;background:#e7efe9;border-radius:8px;padding:8px 11px">Thanks — feedback sent.</div></sc-if>
+      <sc-if value="{{ fbFailed }}"><div style="font-size:12.5px;font-weight:700;color:#8a6620;background:#f6ecd6;border-radius:8px;padding:8px 11px">Couldn't send from here. Use “Email instead” — it opens a pre-filled email.</div></sc-if>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap">
+        <a href="{{ fbMailto }}" style="font-size:13px;font-weight:600;color:#5f8d75;text-decoration:underline">Email instead</a>
+        <button sc-camel-on-click="{{ onSendFeedback }}" style="border:none;background:#5f8d75;color:#fff;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer">{{ fbSendLabel }}</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+<sc-if value="{{ resetOpen }}">
+  <div style="position:fixed;inset:0;z-index:100;background:rgba(44,40,37,.45);display:flex;align-items:center;justify-content:center;padding:16px">
+    <div style="width:100%;max-width:420px;background:#fdfbf7;border-radius:16px;padding:20px;box-shadow:0 20px 50px -20px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:12px">
+      <div style="font-family:'Source Serif 4',serif;font-size:19px;font-weight:700;color:#9c5238">Remove this baby from the active list?</div>
+      <div style="font-size:13.5px;color:#4a443d;line-height:1.45">This deletes this baby’s record — birth time, gases, exams, checks and timers — <b>on every device</b> and returns to the patient list. It cannot be undone. Copy the handoff summary first if you need it.</div>
+      <label style="display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8a7f70">Type RESET to confirm
+        <input type="text" autocomplete="off" autocapitalize="characters" value="{{ resetText }}" sc-camel-on-input="{{ onResetText }}" placeholder="RESET" style="font-family:inherit;font-size:18px;font-weight:700;letter-spacing:.12em;color:#2c2825;background:#fff;border:1px solid #e0c9bd;border-radius:10px;padding:10px 12px;text-transform:uppercase">
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button sc-camel-on-click="{{ onCancelReset }}" style="border:1px solid #e0d6c5;background:#fff;color:#4a443d;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer">Cancel</button>
+        <button sc-camel-on-click="{{ onConfirmReset }}" style="{{ resetBtnStyle }}">Remove patient</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
+<sc-if value="{{ handoffOpen }}">
+  <div style="position:fixed;inset:0;z-index:100;background:rgba(44,40,37,.45);display:flex;align-items:center;justify-content:center;padding:16px">
+    <div style="width:100%;max-width:760px;max-height:92vh;background:#fdfbf7;border-radius:16px;box-shadow:0 20px 50px -20px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid #ece4d6;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:1px">
+          <span style="font-family:'Source Serif 4',serif;font-size:18px;font-weight:700;color:#2c2825">Transport handoff summary</span>
+          <span style="font-size:11.5px;color:#8a7f70">Paste into the transfer note or read to the receiving team · no identifiers included</span>
+        </div>
+        <span style="flex:1"></span>
+        <button sc-camel-on-click="{{ onCopyHandoff }}" style="border:1px solid #5f8d75;background:#5f8d75;color:#fff;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer">{{ handoffCopyLabel }}</button>
+        <button sc-camel-on-click="{{ onCloseHandoff }}" style="border:1px solid #e0d6c5;background:#fff;color:#4a443d;border-radius:10px;padding:9px 13px;font-size:13px;font-weight:600;cursor:pointer">Close</button>
+      </div>
+      <div style="overflow:auto;padding:14px 18px 18px">
+        <div style="white-space:pre-wrap;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.55;color:#2c2825;user-select:text">{{ handoffText }}</div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+  <div style="max-width:860px;margin:20px auto 0;padding:0 22px;font-size:11px;color:#bdb3a4;line-height:1.5">Synthesized from the 2026 AAP Clinical Report on Therapeutic Hypothermia for Neonatal HIE. Decision-support prototype — flexible by design; skip non-relevant items freely. Not a substitute for clinical judgment.<sc-if value="{{ isAdmin }}"> · <a href="/admin.html" style="color:#a59a8d">Admin console</a> · <a href="/list-changes.html" target="_blank" rel="noopener" style="color:#a59a8d">List-change log</a></sc-if></div>
+  <div style="max-width:860px;margin:8px auto 0;padding:0 22px;font-size:11px;color:#a59a8d;line-height:1.5">Copyright © 2026 Ashvin Sangoram. All rights reserved.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:900},&quot;coolingWindowHours&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:6,&quot;min&quot;:1,&quot;max&quot;:12,&quot;step&quot;:0.5,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Timing&quot;},&quot;sarnatReminderHours&quot;:{&quot;editor&quot;:&quot;float&quot;,&quot;default&quot;:2,&quot;min&quot;:0.5,&quot;max&quot;:6,&quot;step&quot;:0.5,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Timing&quot;}}">/*__APP_JS__*/</script>
+
+
+</body></html>

@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>HIE-NeuroSafe — site list</title>
+<title>HIE-NeuroSafe · Golden Hour — site lists</title>
 <link rel="stylesheet" href="/lists.css">
+<style>.ltabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.ltabs button{background:#fdfbf7;color:#4a443d;border-color:#d8cdbb}.ltabs button.act{background:#2c2825;color:#fff;border-color:#2c2825}.ltabs button .off{font-weight:600;opacity:.7}</style>
 </head>
 <body>
 <main>
   <h1 id="h">Site list</h1>
   <div class="sub">The checklist every new baby at this site starts with. It is the master list plus the updates this site accepted and the site’s own changes. Changes here apply from the next admission — babies already in the tool keep the list they started with.</div>
   <div class="bar" style="margin-top:12px">
-    <a class="btn" href="/">← Back to HIE-NeuroSafe</a>
+    <a class="btn" href="/">← Back to the app</a>
     <span id="adminPick" style="display:none"><select id="center"></select></span>
     <a class="btn ghost" id="adminLink" href="/admin.html" style="display:none">Admin console</a>
     <span class="grow"></span><span class="muted" id="who"></span>
   </div>
+  <div class="ltabs" id="ltabs"></div>
   <div class="msg" id="msg"></div>
 
   <section class="card" id="updCard">
@@ -46,28 +48,43 @@
   var auth = null; try { auth = JSON.parse(localStorage.getItem('hactt_auth_v1')); } catch (e) {}
   if (!auth || !(auth.exp > Date.now())) { document.querySelector('main').innerHTML = '<h1>Site list</h1><div class="card">Sign in to HIE-NeuroSafe first, then come back. <a class="btn" href="/">Sign in</a></div>'; return; }
   var admin = auth.role === 'admin';
-  var center = admin ? (new URLSearchParams(location.search).get('center') || 'SLN') : auth.center;
+  var qs = new URLSearchParams(location.search);
+  var center = admin ? (qs.get('center') || 'SLN') : auth.center;
+  var list = qs.get('list') || 'hie', catalog = [];
+  function url() { return '?center=' + encodeURIComponent(center) + '&list=' + list; }
+  function drawTabs() {
+    var box = $('ltabs'); box.textContent = '';
+    catalog.forEach(function (L) {
+      var on = L.everySite || L.sites.indexOf(center) >= 0;
+      if (!on && !admin) return;
+      var b = el('button', L.id === list ? 'act' : '', L.name); if (!on) b.appendChild(el('span', 'off', ' · not used here'));
+      b.onclick = function () { list = L.id; history.replaceState(null, '', url()); drawTabs(); load(); }; box.appendChild(b);
+    });
+  }
+  fetch('/api/lists?catalog=1', { cache: 'no-store', headers: { Authorization: 'Bearer ' + auth.token } }).then(function (r) { return r.json(); }).then(function (j) { catalog = j.lists || []; drawTabs(); });
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function show(t, ok) { var m = $('msg'); m.textContent = t || ''; m.className = 'msg ' + (ok ? 'ok' : 'err'); m.style.display = t ? 'block' : 'none'; }
   function api(body) {
     var o = { cache: 'no-store', headers: { Authorization: 'Bearer ' + auth.token } };
     if (body) { o.method = 'POST'; o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
-    return fetch('/api/lists' + (body ? '' : '?center=' + encodeURIComponent(center)), o).then(function (r) {
+    if (body) body.list = list;
+    return fetch('/api/lists' + (body ? '' : url()), o).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'That did not work (' + r.status + ').'); return j; });
     });
   }
   if (admin) {
     $('adminPick').style.display = 'inline'; $('adminLink').style.display = 'inline-block';
     fetch('/api/auth', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (s) { (s.centers || []).forEach(function (c) { var o = el('option', null, c.center + (c.name ? ' · ' + c.name : '')); o.value = c.center; if (c.center === center) o.selected = true; $('center').appendChild(o); }); });
-    $('center').onchange = function () { center = this.value; history.replaceState(null, '', '?center=' + center); load(); };
+    $('center').onchange = function () { center = this.value; history.replaceState(null, '', url()); drawTabs(); load(); };
   }
   $('who').textContent = admin ? 'Signed in as admin' : (auth.lead ? center + ' site lead' : center + ' team (view only)');
 
   var view = null;
   function draw(v) {
     view = v; var can = !!v.canEdit;
-    $('h').textContent = v.center + ' site list';
-    $('listSub').textContent = can ? 'Open a card to change it. Edits are saved for this site straight away.' : 'Only the site lead (or the admin) can change this list. Ask your site lead, or edit a baby’s own copy in the tool.';
+    $('h').textContent = v.center + ' site list · ' + (v.listName || 'HIE-NeuroSafe');
+    if (v.enabled === false) { $('listSub').textContent = ''; }
+    $('listSub').textContent = v.enabled === false ? 'This site does not use this list yet — the admin can switch it on in the admin console. You can still prepare it.' : can ? 'Open a card to change it. Edits are saved for this site straight away.' : 'Only the site lead (or the admin) can change this list. Ask your site lead, or edit a baby’s own copy in the tool.';
     // updates
     var pend = v.updates.filter(function (u) { return u.changes.some(function (c) { return c.status === 'pending'; }); });
     var done = v.updates.filter(function (u) { return pend.indexOf(u) < 0; });

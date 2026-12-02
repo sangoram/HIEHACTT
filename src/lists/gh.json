@@ -1,0 +1,705 @@
+[
+ {
+  "id": "g10",
+  "n": 1,
+  "title": "Complete by 10 minutes of life",
+  "window": "0–10 min",
+  "targetMin": 10,
+  "items": [
+   {
+    "id": "gh_neowrap",
+    "label": "Neowrap & portawarmer at delivery",
+    "sys": "thermo",
+    "roles": [
+     "Admit RN",
+     "NRN",
+     "RT"
+    ],
+    "showIf": "ga<32",
+    "trigger": "<32 wk"
+   },
+   {
+    "id": "gh_resp",
+    "label": "Respiratory support",
+    "cap": "choice",
+    "options": [
+     "ETT / conv vent",
+     "HFOV",
+     "NAVA (NIPPV)",
+     "CPAP",
+     "HFNC",
+     "Low-flow NC",
+     "Room air"
+    ],
+    "sys": "resp",
+    "roles": [
+     "RT"
+    ],
+    "ev": "Resp",
+    "variants": [
+     {
+      "if": "ga<30",
+      "note": "CPAP for lung growth (<32 wk or <1500 g) — CPAP until 32 wks minimum"
+     },
+     {
+      "if": "ga<32 | bw<1500",
+      "note": "CPAP for lung growth (<32 wk or <1500 g) — consider stop at 32 wks"
+     }
+    ]
+   },
+   {
+    "id": "gh_arrive",
+    "label": "Arrived in NICU",
+    "cap": "time",
+    "sys": "admin",
+    "roles": [
+     "Admit RN"
+    ],
+    "ev": "Arrival"
+   },
+   {
+    "id": "gh_temp",
+    "label": "1st vital signs — temp & time",
+    "cap": "temp",
+    "low": {
+     "below": 36.5,
+     "text": "Below 36.5 °C (97.7 °F) — warm the baby and recheck"
+    },
+    "critical": true,
+    "deadlineMin": 10,
+    "timerLabel": "1st temp by 10 min",
+    "sys": "thermo",
+    "roles": [
+     "Admit RN",
+     "RT"
+    ],
+    "ev": "1st temp"
+   },
+   {
+    "id": "gh_rnteam",
+    "label": "RN team: weight, measurements, MRSA swab, OG tube",
+    "sys": "admin",
+    "roles": [
+     "Admit RN",
+     "NRN"
+    ]
+   },
+   {
+    "id": "gh_mdorders",
+    "label": "MD: write orders & call pharmacy",
+    "sys": "admin",
+    "roles": [
+     "MD"
+    ]
+   },
+   {
+    "id": "gh_tpnstart",
+    "label": "Starter TPN in MD orders — start at birth",
+    "sys": "fluid",
+    "roles": [
+     "MD"
+    ],
+    "showIf": "ga<34 | bw<1500",
+    "trigger": "<34 wk or <1500 g"
+   },
+   {
+    "id": "gh_fio2_10",
+    "label": "FiO₂ at 10 min of life",
+    "cap": "fio2",
+    "sys": "resp",
+    "roles": [
+     "RT"
+    ],
+    "optional": true
+   }
+  ]
+ },
+ {
+  "id": "g20",
+  "n": 2,
+  "title": "Complete by 20 minutes of life",
+  "window": "10–20 min",
+  "targetMin": 20,
+  "items": [
+   {
+    "id": "gh_movebed",
+    "label": "Move patient to bed",
+    "sys": "admin",
+    "roles": [
+     "Admit RN",
+     "NRN"
+    ]
+   },
+   {
+    "id": "gh_preplines",
+    "label": "Prepare for lines (arms out for PIV PRN)",
+    "sys": "access",
+    "roles": [
+     "Admit RN",
+     "PRN"
+    ]
+   },
+   {
+    "id": "gh_placelines",
+    "label": "MDs place lines / draw labs from UAC (if unable, draw from low-lying UVC)",
+    "sys": "access",
+    "roles": [
+     "MD"
+    ],
+    "variants": [
+     {
+      "if": "ga<30",
+      "note": "Strongly encourage UAC / UVC attempt first — umbilical lines indicated <30 wk",
+      "alert": true
+     },
+     {
+      "if": "ga<33 | bw<1500",
+      "note": "Consider umbilical lines"
+     }
+    ]
+   },
+   {
+    "id": "gh_linesused",
+    "label": "Lines in use",
+    "cap": "multi",
+    "options": [
+     "UVC",
+     "UAC",
+     "PIV",
+     "PICC"
+    ],
+    "sys": "access",
+    "roles": [
+     "MD",
+     "Admit RN"
+    ]
+   },
+   {
+    "id": "gh_linestart",
+    "label": "Lines start time",
+    "deadlineMin": 20,
+    "timerLabel": "Lines started by 20 min",
+    "sys": "access",
+    "roles": [
+     "MD"
+    ],
+    "ev": "Lines start"
+   },
+   {
+    "id": "gh_labs",
+    "label": "Labs retrieval time",
+    "deadlineMin": 20,
+    "timerLabel": "Labs by 20 min",
+    "sys": "access",
+    "roles": [
+     "Admit RN"
+    ],
+    "ev": "Labs"
+   },
+   {
+    "id": "gh_sugar",
+    "label": "1st blood sugar",
+    "cap": "glu",
+    "low": {
+     "below": 40,
+     "text": "Glucose < 40 mg/dL — treat per unit protocol and recheck"
+    },
+    "deadlineMin": 20,
+    "timerLabel": "1st blood sugar by 20 min",
+    "sys": "fluid",
+    "roles": [
+     "Admit RN"
+    ],
+    "ev": "Glucose"
+   },
+   {
+    "id": "gh_fio2_20",
+    "label": "FiO₂ at 20 min of life",
+    "cap": "fio2",
+    "sys": "resp",
+    "roles": [
+     "RT"
+    ],
+    "optional": true
+   }
+  ]
+ },
+ {
+  "id": "g40",
+  "n": 3,
+  "title": "Complete by 40 minutes of life",
+  "window": "20–40 min",
+  "targetMin": 40,
+  "headerNote": "Plan B: insert rapid PIV if no lines in by 40 minutes of life",
+  "headerNoteTone": "amber",
+  "items": [
+   {
+    "id": "gh_lineinsert",
+    "label": "MDs complete UAC / UVC insertion & give Amp (± start D10% via medline); PIV PRN",
+    "flag": "DO NOT WAIT FOR XRAY",
+    "sys": "access",
+    "roles": [
+     "MD"
+    ]
+   },
+   {
+    "id": "gh_callxray",
+    "label": "UA: call for Xray",
+    "sys": "admin",
+    "roles": [
+     "UA"
+    ]
+   },
+   {
+    "id": "gh_reviewxray",
+    "label": "MDs review Xray & RNs adjust / secure lines",
+    "sys": "access",
+    "roles": [
+     "MD",
+     "Admit RN"
+    ]
+   },
+   {
+    "id": "gh_attachfluids",
+    "label": "RN: attach fluids & start infusions / meds",
+    "sys": "fluid",
+    "roles": [
+     "Admit RN",
+     "PRN"
+    ]
+   },
+   {
+    "id": "gh_amp",
+    "label": "Amp (ampicillin) given",
+    "critical": true,
+    "deadlineMin": 40,
+    "timerLabel": "Ampicillin by 40 min",
+    "sys": "abx",
+    "roles": [
+     "Admit RN"
+    ],
+    "ev": "Ampicillin"
+   },
+   {
+    "id": "gh_vitk",
+    "label": "Vitamin K given",
+    "deadlineMin": 40,
+    "timerLabel": "Vitamin K by 40 min",
+    "sys": "admin",
+    "roles": [
+     "Admit RN"
+    ],
+    "ev": "Vit K",
+    "variants": [
+     {
+      "if": "bw<1000",
+      "note": "Vit K 0.3 mg (<1000 g)"
+     },
+     {
+      "if": "bw<1500",
+      "note": "Vit K 0.5 mg (1000–1499 g)"
+     },
+     {
+      "if": "bw>=1500",
+      "note": "Vit K 1 mg (≥1500 g)"
+     },
+     {
+      "note": "Dose by weight: <1000 g → 0.3 mg · 1000–1499 g → 0.5 mg · ≥1500 g → 1 mg"
+     }
+    ]
+   },
+   {
+    "id": "gh_caffeine",
+    "label": "Caffeine load given",
+    "deadlineMin": 40,
+    "timerLabel": "Caffeine load by 40 min",
+    "showIf": "ga<30",
+    "trigger": "<30 wk",
+    "note": "Consider stop at 34 wks unless still on respiratory support. Maintenance 10 mg/kg/d as needed.",
+    "sys": "resp",
+    "roles": [
+     "Admit RN"
+    ],
+    "ev": "Caffeine"
+   },
+   {
+    "id": "gh_sutured",
+    "label": "Lines sutured time",
+    "deadlineMin": 40,
+    "timerLabel": "Lines sutured by 40 min",
+    "sys": "access",
+    "roles": [
+     "MD"
+    ],
+    "ev": "Lines sutured"
+   },
+   {
+    "id": "gh_fluids",
+    "label": "Fluids start time",
+    "deadlineMin": 40,
+    "timerLabel": "Fluids started by 40 min",
+    "sys": "fluid",
+    "roles": [
+     "Admit RN"
+    ],
+    "ev": "Fluids"
+   },
+   {
+    "id": "gh_gent",
+    "label": "Gent (gentamicin) given",
+    "critical": true,
+    "deadlineMin": 60,
+    "timerLabel": "Gentamicin by 60 min",
+    "sys": "abx",
+    "roles": [
+     "Admit RN"
+    ],
+    "ev": "Gentamicin"
+   },
+   {
+    "id": "gh_pivstart",
+    "label": "PIV start time",
+    "deadlineMin": 40,
+    "timerLabel": "PIV by 40 min",
+    "needs": {
+     "item": "gh_linesused",
+     "has": "PIV"
+    },
+    "sys": "access",
+    "roles": [
+     "Admit RN"
+    ],
+    "ev": "PIV"
+   },
+   {
+    "id": "gh_fio2_40",
+    "label": "FiO₂ at 40 min of life",
+    "cap": "fio2",
+    "sys": "resp",
+    "roles": [
+     "RT"
+    ],
+    "optional": true
+   }
+  ]
+ },
+ {
+  "id": "g60",
+  "n": 4,
+  "title": "Complete by 60 minutes of life",
+  "window": "40–60 min",
+  "targetMin": 60,
+  "items": [
+   {
+    "id": "gh_humidity",
+    "label": "Humidity on",
+    "deadlineMin": 60,
+    "timerLabel": "Humidity on by 60 min",
+    "showIf": "ga<33",
+    "trigger": "<33 wk",
+    "sys": "thermo",
+    "roles": [
+     "Admit RN"
+    ]
+   },
+   {
+    "id": "gh_surf",
+    "label": "Surfactant — >30% O₂ → MIST, SALSA or ETT",
+    "optional": true,
+    "note": "Repeat Q12 hours ×3 doses.",
+    "surf": true,
+    "sys": "resp",
+    "roles": [
+     "MD",
+     "RT"
+    ],
+    "ev": "Surfactant"
+   },
+   {
+    "id": "gh_hepb",
+    "label": "Hep B vaccine",
+    "optional": true,
+    "sys": "admin",
+    "roles": [
+     "Admit RN"
+    ],
+    "variants": [
+     {
+      "if": "bw>=2000",
+      "trigger": "≥2000 g",
+      "note": "Give if consent signed. HBIG + Hep B vaccine at ALL weights if mom HBsAg positive."
+     },
+     {
+      "if": "bw<2000",
+      "trigger": "<2000 g",
+      "note": "Only if mom HBsAg positive — then HBIG + Hep B vaccine regardless of weight."
+     }
+    ]
+   },
+   {
+    "id": "gh_isolette",
+    "label": "RN: perform all additional tasks with isolette closed",
+    "sys": "thermo",
+    "roles": [
+     "Admit RN"
+    ]
+   },
+   {
+    "id": "gh_incubator",
+    "label": "Incubator close time",
+    "critical": true,
+    "deadlineMin": 60,
+    "timerLabel": "Incubator closed by 60 min",
+    "sys": "thermo",
+    "roles": [
+     "Admit RN"
+    ],
+    "ev": "Isolette closed"
+   },
+   {
+    "id": "gh_fio2_60",
+    "label": "FiO₂ at 60 min of life",
+    "cap": "fio2",
+    "sys": "resp",
+    "roles": [
+     "RT"
+    ],
+    "deadlineMin": 60,
+    "timerLabel": "FiO₂ at 60 min",
+    "followup": "FiO₂ > 30% at 60 min → consider surfactant"
+   }
+  ]
+ },
+ {
+  "id": "gdb",
+  "n": 5,
+  "title": "Rapid debrief",
+  "window": "After the golden hour",
+  "after": true,
+  "items": [
+   {
+    "id": "gh_db_delays",
+    "label": "Identify time delays & reason why",
+    "cap": "text"
+   },
+   {
+    "id": "gh_db_60",
+    "label": "All done by 60 minutes of life?",
+    "cap": "choice",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "id": "gh_db_90",
+    "label": "All done by 90 minutes of life?",
+    "cap": "choice",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "id": "gh_db_line",
+    "label": "Line successful",
+    "cap": "choice",
+    "options": [
+     "UAC",
+     "UVC"
+    ]
+   },
+   {
+    "id": "gh_db_tpn",
+    "label": "TPN site",
+    "cap": "choice",
+    "options": [
+     "UAC",
+     "UVC",
+     "PIV"
+    ]
+   },
+   {
+    "id": "gh_db_surf",
+    "label": "Surfactant given?",
+    "cap": "choice",
+    "options": [
+     "Yes",
+     "No"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gog1",
+  "n": 6,
+  "title": "Ongoing — nursing & care",
+  "window": "After the golden hour · by GA & weight",
+  "after": true,
+  "items": [
+   {
+    "id": "og_hum",
+    "label": "Humidity",
+    "showIf": "ga<33",
+    "trigger": "<33 wk",
+    "note": "Also a 60-minute golden hour item — keep running.",
+    "sys": "thermo"
+   },
+   {
+    "id": "og_neuro",
+    "label": "Neuroprotection bundle — first 72 hrs of life",
+    "showIf": "ga<30",
+    "trigger": "<30 wk",
+    "detail": "• Maintain head in midline position.\n• Elevate head of bed.\n• Minimize ETT and Oral suctioning to only PRN.\n• Cluster Hands-On care to Q 6hr and PRN.\n• No need for manual BP if arterial line with good waveform in place.\n• Avoid elevating legs with diaper changes, handling.\n• No abdominal girth measurements.\n• Minimal stimulation, light, and noise.\n• No bath.\n• No HOLDING\n• May draw labs from UVC if no arterial line in place.\n• Avoid rapid flushes, boluses (over 30+min), transfusions (over 3-3.5hr).\n• Avoid rapid blood withdrawal: use Hummi system with PAL/UAC",
+    "sys": "neuro"
+   },
+   {
+    "id": "og_cpr",
+    "label": "CPR kit at bedside",
+    "showIf": "ga<34",
+    "trigger": "<34 wk",
+    "sys": "admin"
+   },
+   {
+    "id": "og_cpap",
+    "label": "CPAP until 32 wks minimum for lung growth",
+    "showIf": "ga<30",
+    "trigger": "<30 wk",
+    "sys": "resp"
+   },
+   {
+    "id": "og_cpap2",
+    "label": "Consider CPAP for lung growth — consider stop at 32 wks",
+    "optional": true,
+    "showIf": "ga>=30 & ga<32 | ga>=30 & bw<1500",
+    "trigger": "<32 wk or <1500 g",
+    "sys": "resp"
+   },
+   {
+    "id": "og_umb",
+    "label": "Consider umbilical lines",
+    "optional": true,
+    "showIf": "ga>=30 & ga<33 | ga>=30 & bw<1500",
+    "trigger": "<33 wk or <1500 g",
+    "sys": "access"
+   },
+   {
+    "id": "og_prolacta",
+    "label": "Prolacta — stop at 32 wks",
+    "showIf": "ga<30",
+    "trigger": "<30 wk",
+    "sys": "fluid"
+   },
+   {
+    "id": "og_dhm",
+    "label": "Donor human milk — stop at 34 wks CGA or DOL 8, whichever is LATER",
+    "note": "All babies eligible; especially <32 wks or <1500 g BWt.",
+    "sys": "fluid"
+   },
+   {
+    "id": "og_vita",
+    "label": "Vitamin A Q M/W/F ×12 doses (if indicated)",
+    "showIf": "bw<1500",
+    "trigger": "<1500 g",
+    "sys": "fluid"
+   },
+   {
+    "id": "og_pvs",
+    "label": "PVS — PVS if on Prolacta; TVS or PVS if on HMF",
+    "showIf": "ga<32 | bw<1500",
+    "trigger": "<32 wk or <1500 g",
+    "sys": "fluid"
+   },
+   {
+    "id": "og_fe",
+    "label": "Iron — standard 3 mg/kg/d",
+    "note": "6 mg/kg/d divided BID if on Epo; 2 mg/kg/d if on exclusive preterm formula.",
+    "sys": "fluid"
+   },
+   {
+    "id": "og_epo",
+    "label": "Epo — consider if Hct <33 and ≥2 wks old",
+    "optional": true,
+    "showIf": "ga<33",
+    "trigger": "<33 wk",
+    "sys": "fluid"
+   }
+  ]
+ },
+ {
+  "id": "gog2",
+  "n": 7,
+  "title": "Ongoing — screening & follow-up",
+  "window": "After the golden hour · by GA & weight",
+  "after": true,
+  "items": [
+   {
+    "id": "og_hus",
+    "label": "HUS (head ultrasound) at 1 week and term corrected",
+    "showIf": "ga<32 | bw<=1500",
+    "trigger": "<32 wk or ≤1500 g",
+    "sys": "screen"
+   },
+   {
+    "id": "og_rop",
+    "label": "ROP screen — add baby to the unit’s ROP shared list with the Ophthalmologist",
+    "showIf": "ga<=30 | bw<=1500",
+    "trigger": "≤30.0 wk or ≤1500 g",
+    "sys": "screen"
+   },
+   {
+    "id": "og_rop2",
+    "label": "Consider ROP screen if issues (cardioresp support, etc)",
+    "optional": true,
+    "showIf": "ga>30 & bw>1500 & bw<=2000",
+    "trigger": "1500–2000 g or >30 wk",
+    "sys": "screen"
+   },
+   {
+    "id": "og_tsh",
+    "label": "TFTs at 4 wks and 6 wks",
+    "showIf": "bw<=1500 | ga<32",
+    "trigger": "≤1500 g or <32 wk",
+    "note": "Do with NB screen as close to 48 hr; repeat at 2–3 wks and 6 wks if sick at 3 wks.",
+    "sys": "screen"
+   },
+   {
+    "id": "og_ptot",
+    "label": "Inpatient PT and OT",
+    "showIf": "ga<33 | bw<=1500",
+    "trigger": "<33 wk or ≤1500 g",
+    "sys": "screen"
+   },
+   {
+    "id": "og_hrif",
+    "label": "eConsults: HRIF clinic, outpt PT, RD",
+    "showIf": "ga<32 | bw<=1500",
+    "trigger": "<32 wk or ≤1500 g",
+    "sys": "screen"
+   },
+   {
+    "id": "og_video",
+    "label": "Video visit — HRIF clinic candidate",
+    "showIf": "ga<32 | bw<=1500",
+    "trigger": "<32 wk or ≤1500 g",
+    "sys": "family"
+   },
+   {
+    "id": "og_rd",
+    "label": "eConsult: RD (if on HMF or issues)",
+    "optional": true,
+    "showIf": "ga>=32 & ga<34 & bw>1500",
+    "trigger": "<34 wk",
+    "sys": "screen"
+   },
+   {
+    "id": "og_hip",
+    "label": "Hip US at 46–48 wks CGA; hip Xray at ~6 mo",
+    "showIf": "breech",
+    "trigger": "breech",
+    "note": "Low risk for CHD if breech delivery <32 wks at birth.",
+    "sys": "screen"
+   }
+  ]
+ }
+]
