@@ -1391,7 +1391,7 @@ class Component extends DCLogic {
     const sarHeadNoteStyle=headNote(sarDue?'bad':(neuro&&neuro.lvl==='met'&&!gateBad)?'met':(latestExam?'ok':(sAns?'warn':'none')));
     const chev=(open)=>({fontSize:'16px',color:'#bdb3a4',transform:open?'rotate(180deg)':'none',display:'inline-block',lineHeight:1,transition:'transform .2s'});
     const rows=[];
-    const OPT_ON={border:'1px solid #2f5f8a',background:'#2f5f8a',color:'#fff',borderRadius:'9px',padding:'7px 12px',fontSize:'13px',fontWeight:700,cursor:'pointer',lineHeight:1.2};
+    const OPT_ON={border:'1px solid #94680c',background:'#94680c',color:'#fff',borderRadius:'9px',padding:'7px 12px',fontSize:'13px',fontWeight:700,cursor:'pointer',lineHeight:1.2};
     const OPT_OFF={border:'1px solid #d8cdbb',background:'#fff',color:'#4a443d',borderRadius:'9px',padding:'7px 12px',fontSize:'13px',fontWeight:600,cursor:'pointer',lineHeight:1.2};
     secList.forEach(sec=>{
       const req=sec.items.filter(it=>!it.optional&&(!it.lockedBy||ck[it.lockedBy]));
@@ -1552,7 +1552,7 @@ class Component extends DCLogic {
         const ga=p.ga&&p.ga.w?(p.ga.w+'+'+(p.ga.d||0)+' wk'):''; const bw=p.bw?(parseFloat(p.bw).toFixed(2)+' kg'):'';
         return { dob:p.birth?fmtDob(p.birth):'—', age:p.birth?fmtAge(p.birth):'', gaBw:[ga,bw].filter(Boolean).join(' · '), verdict:sm.verdict||'Screening in progress',
           verdictStyle:{fontSize:'12px',fontWeight:700,color:vc[0],background:vc[1],borderRadius:'999px',padding:'4px 10px',whiteSpace:'nowrap'},
-          pathLabel:p.path==='gh'?(p.listId==='ghsmall'?'Golden Hour · small baby':'Golden Hour'):'HIE-NeuroSafe', pathStyle:{fontSize:'11px',fontWeight:800,letterSpacing:'.03em',color:p.path==='gh'?'#2f5f8a':'#3f6b52',background:p.path==='gh'?'#e6eef6':'#e7efe9',borderRadius:'999px',padding:'3px 9px',whiteSpace:'nowrap'},
+          pathLabel:p.path==='gh'?(p.listId==='ghsmall'?'Golden Hour · small baby':'Golden Hour'):'HIE-NeuroSafe', pathStyle:{fontSize:'11px',fontWeight:800,letterSpacing:'.03em',color:p.path==='gh'?'#7a560a':'#2f5f8a',background:p.path==='gh'?'#f6ecd6':'#e6eef6',borderRadius:'999px',padding:'3px 9px',whiteSpace:'nowrap'},
           extra:[sm.worst||'',sm.extra||'',sm.sarnat!=null?('Mod. Sarnat '+sm.sarnat+(sm.trend?' ('+sm.trend+')':'')):''].filter(Boolean).join(' · '), updated:ago(p.updatedAt),
           onOpen:()=>self.openPatient(p.id), openLabel:st.opening===p.id?'Opening…':'Open →' }; });
       return { center:c?(c+(self.centerName(c)?' · '+self.centerName(c):'')):'Center not set', count:rows.length, rows }; }).filter(g=>g.count>0);
@@ -1560,8 +1560,8 @@ class Component extends DCLogic {
     const containerStyle={display:'flex',flexDirection:'column',gap:'14px',maxWidth:'860px',margin:'10px auto 0',padding:'8px 22px 0'};
     const overallPct=reqTotal?Math.round(doneTotal/reqTotal*100):0;
     // ---- pathway, admit routing, role filter ----
-    const plan=this.admitPlan(), GHC='#2f5f8a';
-    const rOn={border:'2px solid #fdfbf7',background:'#fdfbf7',color:plan.path==='gh'?GHC:'#3f6b52',borderRadius:'10px',padding:'9px 14px',fontSize:'14px',fontWeight:800,cursor:'pointer'};
+    const plan=this.admitPlan(), GHC='#94680c', HIEC='#2f5f8a'; // Golden Hour = gold, HIE-NeuroSafe = blue
+    const rOn={border:'2px solid #fdfbf7',background:'#fdfbf7',color:plan.path==='gh'?GHC:(plan.path==='hie'?HIEC:'#3f6b52'),borderRadius:'10px',padding:'9px 14px',fontSize:'14px',fontWeight:800,cursor:'pointer'};
     const rOff={border:'2px solid rgba(255,255,255,.45)',background:'transparent',color:'#fff',borderRadius:'10px',padding:'9px 14px',fontSize:'14px',fontWeight:700,cursor:'pointer'};
     const PN={gh:'Golden Hour',hie:'HIE-NeuroSafe'};
     const admitRouteOpts=[['gh','Golden Hour · preterm'],['hie','HIE-NeuroSafe · cooling screen']].map(p=>({label:p[1],onClick:()=>self.setState({admitPath:st.admitPath===p[0]?'':p[0],admitErr:''}),style:plan.path===p[0]?rOn:rOff}));
@@ -1577,11 +1577,11 @@ class Component extends DCLogic {
       appSub:ghMode?(st.listId==='ghsmall'?'Roseville small-baby checklist · ≤ 27 6/7 wk or ≤ 1000 g · tap the timeline to edit':'Preterm admission · first 60 minutes · tap the timeline to edit'):'First-hours checklist · therapeutic hypothermia · tap the timeline to edit',
       switchLabel:st.switchArm?'Tap again to switch':(ghMode?'Switch to HIE-NeuroSafe':'Switch to Golden Hour'), onSwitchPath:()=>self.switchPath(),
       switchStyle:{border:'1px solid '+(st.switchArm?'#b16a51':'#d8cdbb'),background:st.switchArm?'#b16a51':'#fdfbf7',color:st.switchArm?'#fff':'#4a443d',borderRadius:'10px',padding:'8px 13px',fontSize:'12.5px',fontWeight:600,cursor:'pointer'},
-      pathPillStyle:{display:'inline-block',width:'10px',height:'10px',borderRadius:'3px',background:ghMode?GHC:'#5f8d75',marginRight:'7px'},
+      pathPillStyle:{display:'inline-block',width:'10px',height:'10px',borderRadius:'3px',background:ghMode?GHC:HIEC,marginRight:'7px'},
       ageLabel:ghMode?'Minutes of life':'Age', verdictKicker,
       admitRouteOpts, admitRouteWhy, admitIsHie:plan.path!=='gh', admitGoLabel:plan.path==='gh'?'Start Golden Hour →':(plan.path==='hie'?'Start HIE-NeuroSafe →':'Tap to admit →'),
-      admitCardStyle:{width:'100%',maxWidth:'560px',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'22px',padding:'34px 20px 28px',background:plan.path==='gh'?GHC:'#5f8d75',color:'#fff',borderRadius:'30px',cursor:'pointer',boxShadow:'0 18px 40px -18px rgba(44,60,80,.55),0 2px 4px rgba(44,60,80,.18)',userSelect:'none',transition:'background .25s'},
-      admitGoStyle:{fontSize:'15px',fontWeight:700,background:'#fdfbf7',color:plan.path==='gh'?GHC:'#3f6b52',borderRadius:'999px',padding:'11px 26px'},
+      admitCardStyle:{width:'100%',maxWidth:'560px',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'22px',padding:'34px 20px 28px',background:plan.path==='gh'?GHC:(plan.path==='hie'?HIEC:'#5f8d75'),color:'#fff',borderRadius:'30px',cursor:'pointer',boxShadow:'0 18px 40px -18px rgba(44,60,80,.55),0 2px 4px rgba(44,60,80,.18)',userSelect:'none',transition:'background .25s'},
+      admitGoStyle:{fontSize:'15px',fontWeight:700,background:'#fdfbf7',color:plan.path==='gh'?GHC:(plan.path==='hie'?HIEC:'#3f6b52'),borderRadius:'999px',padding:'11px 26px'},
       hasRoleBar:ghMode&&rolesHere.length>0, roleChips, roleBarNote:st.roleF?'Showing '+st.roleF+' tasks plus shared ones · remembered on this device':'Pick your role to see only your tasks · remembered on this device',
       masterClock, birthTimeStr, onBirthTime:(e)=>self.onBirthTime(e), coolClock, coolLabel, coolBoxStyle,
       notAdmitted:!st.admitted&&!!st.authed, admitted:!!st.admitted&&!!st.authed, needLogin:!st.authed,
