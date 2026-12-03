@@ -21,7 +21,8 @@ export default async (req, context) => {
     const iso = (t) => (t ? new Date(t).toISOString() : '');
     const gasTxt = (g) => (g && g.t ? ['ph ' + (g.ph || ''), 'pco2 ' + (g.pco2 || ''), 'be ' + (g.bd || '')].join(' ') : '');
     const cols = [
-      ['record', (r) => r.id], ['status', (r) => r.status], ['center', (r) => r.center], ['birth', (r) => iso(r.birth)],
+      ['record', (r) => r.id], ['status', (r) => r.status], ['pathway', (r) => (r.path === 'gh' ? 'Golden Hour' : 'HIE-NeuroSafe')],
+      ['list', (r) => r.listId || (r.path === 'gh' ? 'gh' : 'hie')], ['center', (r) => r.center], ['birth', (r) => iso(r.birth)],
       ['ga', (r) => (r.ga && r.ga.w ? r.ga.w + '+' + (r.ga.d || 0) : '')], ['bw_kg', (r) => r.bw],
       ['verdict', (r) => (r.summary && r.summary.verdict) || ''], ['worst_gas', (r) => (r.summary && r.summary.worst) || ''],
       ['latest_sarnat', (r) => (r.summary && r.summary.sarnat != null ? r.summary.sarnat : '')],
@@ -29,6 +30,7 @@ export default async (req, context) => {
       ['cord_art', (r) => gasTxt(r.cordArt)], ['cord_ven', (r) => gasTxt(r.cordVen)],
       ['baby_gases', (r) => (r.babyGases || []).map((g) => (g.time || '') + ' ' + gasTxt(g)).join(' | ')],
       ['tasks_checked', (r) => Object.keys(r.checked || {}).length],
+      ['golden_hour_values', (r) => Object.entries(r.vals || {}).map(([k, v]) => k + '=' + (Array.isArray(v && v.v) ? v.v.join('+') : (v && v.v))).join(' ')],
       ['list_edits', (r) => { const c = r.custom || {}; return (c.add || []).length + Object.keys(c.mod || {}).length + Object.keys(c.hide || {}).length + (c.secs || []).length; }],
       ['updated', (r) => iso(r.updatedAt)], ['removed', (r) => iso(r.removedAt)],
     ];

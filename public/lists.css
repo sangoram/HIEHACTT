@@ -45,3 +45,6 @@ td{padding:8px;border-bottom:1px solid #f1ead5;vertical-align:middle}
 tr:last-child td{border-bottom:none}
 footer{max-width:920px;margin:0 auto;padding:0 22px 40px;font-size:11px;color:#a59a8d}
 @media (max-width:620px){ .litem{flex-direction:column} td{display:block;border:none;padding:4px 8px} tr{display:block;border-bottom:1px solid #f1ead5;padding:6px 0} thead{display:none} }
+
+.tag.trig{color:#8a6620;background:#f6ecd6}
+.roles{font-size:12px;margin-left:6px}

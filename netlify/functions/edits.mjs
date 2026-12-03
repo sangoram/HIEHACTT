@@ -8,10 +8,11 @@ import { store as getS, prefix as pfx, getAuth, deny } from '../lib/auth.mjs';
 // Entries describe edits people make to a baby's copy of the checklist (add / reword / remove / restore).
 // They carry no names, MRNs or birth times: only center, age in hours, a short record tag and the text of the item.
 
-const TEXT = ['action', 'cardId', 'card', 'itemId', 'from', 'to', 'center', 'rec', 'build', 'host'];
+const TEXT = ['action', 'list', 'cardId', 'card', 'itemId', 'from', 'to', 'center', 'rec', 'build', 'host'];
 const COLUMNS = [
   ['time', (e) => new Date(e.t || e.at).toISOString()],
   ['action', (e) => e.action],
+  ['list', (e) => ({ hie: 'HIE-NeuroSafe', gh: 'Golden Hour', ghsmall: 'Golden Hour small baby' }[e.list] || e.list || 'HIE-NeuroSafe')],
   ['center', (e) => e.center],
   ['age_hours', (e) => e.ageH],
   ['card', (e) => e.card],

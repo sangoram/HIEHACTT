@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { getSites, store, prefix, adminKey, hashCode, issue, getAuth, centerCodes, deny, sameCode } from '../lib/auth.mjs';
-import { loadMaster, loadSite, saveSite, lastSeq } from '../lib/lists.mjs';
+import { LIST_IDS, siteKey, loadMaster, loadSite, saveSite, lastSeq } from '../lib/lists.mjs';
 
 // GET  /api/auth                       → which centers have a team code, whether the admin key is configured
 // POST /api/auth { center, code }      → sign in as that center's team
@@ -71,7 +71,7 @@ export default async (req, context) => {
       if (active) return deny(409, c + ' still has ' + active + ' active patient' + (active === 1 ? '' : 's') + '. Open them from the patient list and remove them (or change their center) first.');
       delete codes[c];
       await s.setJSON(p + 'auth-centers', codes);
-      await s.delete(p + 'list-site-' + c);
+      for (const l of LIST_IDS) await s.delete(p + siteKey(l, c));
       await s.setJSON(p + 'auth-sites', sites.filter((x) => x.id !== c));
       return Response.json({ ok: true, center: c, deleted: true });
     }
@@ -84,9 +84,11 @@ export default async (req, context) => {
       const salt = crypto.randomBytes(16).toString('hex');
       const first = !codes[c];
       codes[c] = { ...(codes[c] || {}), salt, hash: hashCode(code, salt), v: ((codes[c] && codes[c].v) || 0) + 1, setAt: Date.now() };
-      if (first) { // a site switched on for the first time starts from the current master list
-        const s = await loadSite(context, c);
-        if (!s.ops.length && !Object.keys(s.decisions || {}).length) { s.joinedSeq = lastSeq(await loadMaster(context)); await saveSite(context, c, s); }
+      if (first) { // a site switched on for the first time starts from the current master lists
+        for (const l of LIST_IDS) {
+          const s = await loadSite(context, c, l);
+          if (!s.ops.length && !Object.keys(s.decisions || {}).length) { s.joinedSeq = lastSeq(await loadMaster(context, l)); await saveSite(context, c, s, l); }
+        }
       }
     } else if (body.action === 'setLead') {
       if (!codes[c]) return deny(400, 'Set the team code first.');

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>HIE-NeuroSafe — admin console</title>
+<title>HIE-NeuroSafe · Golden Hour — admin console</title>
 <link rel="stylesheet" href="/lists.css">
 <style>
   .c{font-weight:800;letter-spacing:.05em;color:#3f6b52}
@@ -20,7 +20,7 @@
 </head>
 <body>
 <main>
-  <h1>HIE-NeuroSafe — admin console</h1>
+  <h1>HIE-NeuroSafe · Golden Hour — admin console</h1>
   <div class="sub">Set each center’s codes, manage the master checklist and send updates to sites, and download all data.</div>
 
   <section class="card" id="login" style="display:none">
@@ -35,7 +35,7 @@
 
   <div id="app" style="display:none">
     <div class="bar" style="margin-top:14px">
-      <a class="btn" href="/">← Open HIE-NeuroSafe (all centers)</a>
+      <a class="btn" href="/">← Open the app (all centers)</a>
       <a class="btn ghost" href="/list-changes.html">List-change log</a>
       <span class="grow"></span>
       <button class="ghost" id="signout">Sign out</button>
@@ -66,8 +66,15 @@
     </section>
 
     <section class="tab" id="tab-master" style="display:none">
+      <div class="tabs" id="ltabs" style="margin-top:4px"></div>
+      <div class="card" id="usedBy" style="display:none">
+        <h2>Sites that use this list</h2>
+        <div class="sub">The small-baby list opens instead of the shared Golden Hour list for babies ≤ 27 6/7 weeks or ≤ 1000 g, only at the sites ticked here. A site switched on starts from the current master list.</div>
+        <div class="sites" id="usedPick" style="margin-top:8px"></div>
+        <div class="bar" style="margin-top:8px"><button class="sm" id="saveUsed">Save</button></div>
+      </div>
       <div class="card">
-        <h2>Master checklist</h2>
+        <h2 id="masterH">Master checklist</h2>
         <div class="sub">The list sent to all sites, and the list a newly switched-on site starts with. Edit it below; nothing reaches any site until you publish the changes as an update.</div>
         <div id="master"></div>
       </div>
@@ -156,7 +163,7 @@
       .then(function (res) {
         var status = res[0], beds = res[1].patients || [], counts = {};
         beds.forEach(function (p) { counts[p.center || '—'] = (counts[p.center || '—'] || 0) + 1; });
-        drawSitePick(status.centers || []);
+        drawSitePick(status.centers || []); ALLC = status.centers || [];
         var tb = $('centers'); tb.textContent = '';
         (status.centers || []).forEach(function (c) {
           var tr = el('tr'); var nm = el('td', 'c', c.center); var fn = el('div', 'muted', c.name || 'No full name'); fn.style.cssText = 'font-weight:600;letter-spacing:0'; nm.appendChild(fn);
@@ -168,7 +175,7 @@
           };
           sb.appendChild(rn); sb.appendChild(dl); nm.appendChild(sb); tr.appendChild(nm); tr.appendChild(codeCell(c, 'team')); tr.appendChild(codeCell(c, 'lead'));
           tr.appendChild(el('td', null, String(counts[c.center] || 0)));
-          var l = el('td'); var a = el('a', 'btn ghost', 'View / edit'); a.href = '/site.html?center=' + c.center; l.appendChild(a); tr.appendChild(l);
+          var l = el('td'); var a = el('a', 'btn ghost', 'View / edit'); a.href = '/site.html?center=' + c.center + '&list=hie'; l.appendChild(a); tr.appendChild(l);
           tb.appendChild(tr);
         });
         $('totals').textContent = beds.length + ' active patient' + (beds.length === 1 ? '' : 's') + ' across all centers' + (counts['—'] ? ' · ' + counts['—'] + ' with no center set' : '') + '.';
@@ -185,7 +192,17 @@
     centers.forEach(function (c) { var l = el('label'); var i = el('input'); i.type = 'checkbox'; i.value = c.center; i.checked = !!keep[c.center]; l.appendChild(i); l.appendChild(document.createTextNode(c.center + (c.name ? ' · ' + c.name : ''))); box.appendChild(l); });
   }
   document.querySelectorAll('input[name=tg]').forEach(function (r) { r.onchange = function () { $('sitePick').style.display = document.querySelector('input[name=tg]:checked').value === 'some' ? 'block' : 'none'; }; });
+  var LIST = 'hie', CAT = [], ALLC = [];
+  function drawLTabs() {
+    var box = $('ltabs'); box.textContent = '';
+    CAT.forEach(function (L) { var b = el('button', L.id === LIST ? 'act' : '', L.name); b.onclick = function () { LIST = L.id; drawLTabs(); loadMaster(); }; box.appendChild(b); });
+  }
+  api('/api/lists?catalog=1').then(function (r) { return r.json(); }).then(function (j) { CAT = j.lists || []; drawLTabs(); }).catch(function () {});
   function drawMaster(j) {
+    var L = CAT.filter(function (x) { return x.id === LIST; })[0];
+    $('masterH').textContent = 'Master checklist · ' + (j.listName || 'HIE-NeuroSafe');
+    $('usedBy').style.display = L && !L.everySite ? 'block' : 'none';
+    if (L && !L.everySite) { var up = $('usedPick'); up.textContent = ''; ALLC.forEach(function (c) { var lb = el('label'); var i = el('input'); i.type = 'checkbox'; i.value = c.center; i.checked = (j.sites || []).indexOf(c.center) >= 0; lb.appendChild(i); lb.appendChild(document.createTextNode(c.center + (c.name ? ' · ' + c.name : ''))); up.appendChild(lb); }); }
     ListEditor.render($('master'), j.master.preview, { editable: true, newTag: 'Unpublished', onOps: function (ops) { return mpost({ action: 'draftOps', ops: ops }, 'Added to your unpublished changes.'); } });
     var d = $('draft'); d.textContent = '';
     j.master.draft.forEach(function (c) { var row = el('div', 'chg'); row.appendChild(el('span', 't', c.text)); var u = el('button', 'sm ghost', 'Undo'); u.onclick = function () { mpost({ action: 'draftUndo', index: c.i }, 'Undone.'); }; row.appendChild(u); d.appendChild(row); });
@@ -207,8 +224,9 @@
     });
     if (!j.updates.length) b.appendChild(el('div', 'muted', 'No updates published yet.'));
   }
-  function loadMaster() { api('/api/lists').then(function (r) { return r.json(); }).then(drawMaster).catch(function (e) { show($('topMsg'), e.message, false); }); }
-  function mpost(body, ok) { show($('topMsg'), '', true); return post('/api/lists', body).then(function (j) { drawMaster(j); show($('topMsg'), ok, true); setTimeout(function () { show($('topMsg'), '', true); }, 2500); }).catch(function (e) { show($('topMsg'), e.message, false); }); }
+  $('saveUsed').onclick = function () { var on = [].slice.call(document.querySelectorAll('#usedPick input:checked')).map(function (i) { return i.value; }); mpost({ action: 'setSites', sites: on }, 'Saved.').then(function () { api('/api/lists?catalog=1').then(function (r) { return r.json(); }).then(function (j) { CAT = j.lists || []; }); }); };
+  function loadMaster() { api('/api/lists?list=' + LIST).then(function (r) { return r.json(); }).then(drawMaster).catch(function (e) { show($('topMsg'), e.message, false); }); }
+  function mpost(body, ok) { body.list = LIST; show($('topMsg'), '', true); return post('/api/lists', body).then(function (j) { drawMaster(j); show($('topMsg'), ok, true); setTimeout(function () { show($('topMsg'), '', true); }, 2500); }).catch(function (e) { show($('topMsg'), e.message, false); }); }
   $('publish').onclick = function () {
     var tg = document.querySelector('input[name=tg]:checked').value === 'all' ? 'all' : [].slice.call(document.querySelectorAll('#sitePick input:checked')).map(function (i) { return i.value; });
     var req = $('required').checked;

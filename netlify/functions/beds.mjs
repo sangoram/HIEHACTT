@@ -17,6 +17,8 @@ export default async (req, context) => {
       return {
         id: b.key.slice(pre.length),
         center: doc.center || '',
+        path: doc.path || 'hie',
+        listId: doc.listId || '',
         birth: doc.birth || null,
         ga: doc.ga || null,
         bw: doc.bw || '',

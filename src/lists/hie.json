@@ -1,5 +1,4 @@
-// Generated from the app's built-in list by the build — the starting point of the master list.
-export default [
+[
  {
   "id": "s1",
   "n": 1,
@@ -367,4 +366,4 @@ export default [
    }
   ]
  }
-];
+]

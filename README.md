@@ -1,4 +1,32 @@
-# HIE-NeuroSafe (formerly HACTT, HIE Acute Care Task Tool)
+# HIE-NeuroSafe · Golden Hour (formerly HACTT, HIE Acute Care Task Tool)
+
+## What's new in demo-v5 (Dec 2026) — Golden Hour joins the app
+
+- **One app, two pathways.** On the admit screen, GA and birth weight pick the pathway: under 35 weeks → **Golden Hour**;
+  35 weeks or more and ≥ 1800 g → **HIE-NeuroSafe**; ≥ 35 weeks but under 1800 g → Golden Hour. One tap overrides it, and
+  *Switch to …* in the header moves a baby to the other pathway without losing anything entered.
+- **Golden Hour lists** follow the same three layers as HIE (master → site → baby) with their own master list, updates,
+  accept / reject and change log. The admin console and site-list page have a tab per list.
+  - *Golden Hour* — the shared preterm admission list (from the GHAPTT tool), every site.
+  - *Golden Hour · small baby* — Roseville's KROS Small Baby Checklist v7.15.24 + the physician cheat sheet, tagged by role
+    (MD, RN 1, RN 2, PAC RN, GHR, RT). It opens instead of the shared list for babies ≤ 27 6/7 wk or ≤ 1000 g at the sites the
+    admin ticks under *Sites that use this list* (ROS to start). Bigger preterms at Roseville get the shared list.
+- **Golden Hour cards capture values**: temperatures (type °F or °C; Roseville shows °F), glucose, FiO₂, room temp, humidity,
+  DCC seconds, choices (airway, lines in use, thermoregulation), text (debrief). Low temperature / glucose raise a prompt
+  (e.g. "< 97.7 °F → replace the thermal mattress", "Glucose < 40 → PIV and D10"). GA / weight / breech / intubated decide which
+  items show. *Show tasks for* filters the cards by role (remembered on the device). A finished card folds and the next opens.
+- **Header timeline, both pathways — and editable.** Phase bands with done counts, task events, measurement tracks
+  (Golden Hour: temperature with the goal band, glucose with the 40 line, FiO₂; HIE: gas pH with 7.00 / 7.15 lines and the
+  modified Sarnat series), deadline pins grouped by minute, and a **Next** bar at the top with one-tap *Done now* / *Enter*.
+  Tap any dot or label to change it in place (value, time, gas values, Sarnat findings, or undo); *+ Temp / + Glucose* or
+  *+ Gas / + Sarnat* add new ones from the header. Hover shows the details.
+- **Golden Hour handoff summary**: birth data, status, every measurement with its minute of life and goal, key times against
+  their targets, what is still to do (overdue first), follow-ups from low values, after-the-golden-hour items, debrief, list changes.
+- Data: Golden Hour records carry `path: 'gh'`, `listId`, and `vals` (`{ itemId: { v, at } }`); times stay in `checked`.
+  Older HIE records open unchanged. Exports gain *pathway*, *list* and the Golden Hour values.
+- **Editing the app now has a source folder**: `src/app.html` (markup), `src/app.js` (logic) and `src/lists/*.json` (built-in
+  lists). Run `python3 tools/bundle.py pack` to rebuild `public/index.html` and the server's copy of the lists
+  (`netlify/lib/lists/*.mjs`). `tools/dev-server.mjs` runs the site and the real functions locally.
 
 A shared, live-syncing checklist for therapeutic hypothermia in neonatal HIE. The app holds any number of
 active babies, each identified only by center of birth and date/time of birth. Any device that opens the site sees the same record; birth time, timers,
@@ -157,9 +185,9 @@ reconnects. A reset on one device clears the record everywhere.
 
 ## Editing the app
 
-`public/index.html` is a compiled single-file bundle. The app's markup and logic live as a JSON string inside
-`<script type="__bundler/template">`: unpack it, edit, and re-encode (`json.dumps(..., ensure_ascii=False)` with
-`</` written as `<\u002F`) rather than hand-editing the file.
+`public/index.html` is a compiled single-file bundle — don't hand-edit it. Edit `src/app.html`, `src/app.js` or a list in
+`src/lists/`, then run `python3 tools/bundle.py pack`. To try it locally: `HACTT_ADMIN_KEY=some-long-key node tools/dev-server.mjs`
+(needs `npm install` for nothing — the dev server stands in for Netlify Blobs).
 
 ## A note on scope
 

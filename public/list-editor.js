@@ -22,6 +22,8 @@
         var row = el('div', 'litem');
         var lab = el('div', 'llab'); lab.appendChild(el('span', null, it.label));
         if (it.critical) lab.appendChild(tag('Time-critical', 'crit'));
+        if (it.trigger) lab.appendChild(tag(it.trigger, 'trig'));
+        if (it.roles && it.roles.length) lab.appendChild(el('span', 'muted roles', ' ' + it.roles.join(' · ')));
         if (it.src) lab.appendChild(tag(it.src === 'site' ? 'Added by site' : (it.src === 'draft' ? (o.newTag || 'New') : 'Added by admin'), it.src));
         if (it.ed) lab.appendChild(tag(it.ed === 'site' ? 'Edited by site' : (it.ed === 'draft' ? 'Edited · ' + (o.newTag || 'new') : 'Edited by admin'), it.ed));
         row.appendChild(lab);
