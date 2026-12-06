@@ -433,6 +433,7 @@ button{font-family:inherit}
 input{outline:none}
 ::selection{background:#d8e6dc}
 @keyframes hiePulse{0%,100%{box-shadow:0 0 0 0 rgba(177,106,81,.32)}50%{box-shadow:0 0 0 5px rgba(177,106,81,0)}}
+@keyframes hieToastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (max-width:560px){ .hactt-sar-row{flex-direction:column !important;align-items:stretch !important;gap:4px !important;padding:6px 0 !important} .hactt-sar-row > :first-child{flex:none !important} }
 @media (max-width:760px){ #hactt-top{position:static !important} }
 @media (max-height:900px){ #hactt-top{position:static !important} }
@@ -851,6 +852,21 @@ input{outline:none}
     </div>
     </div>
   </header>
+  <sc-if value="{{ toastShow }}">
+    <div role="status" aria-live="polite" style="{{ toastStyle }}">
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+          <span style="{{ toastKickerStyle }}">{{ toastKicker }}</span>
+          <span style="font-size:15px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums">{{ toastTitle }}</span>
+          <span style="font-size:12.5px;line-height:1.45;color:#d8cdbb;font-variant-numeric:tabular-nums">{{ toastText }}</span>
+        </div>
+        <button sc-camel-on-click="{{ onToastHide }}" title="Hide on this device" style="flex:0 0 auto;border:none;background:transparent;color:#a59a8d;font-size:20px;line-height:1;cursor:pointer;padding:0 2px">×</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <sc-for list="{{ toastBtns }}" as="b" hint-placeholder-count="2"><button class="hactt-ev" sc-camel-on-click="{{ b.onClick }}" style="{{ b.style }}">{{ b.label }}</button></sc-for>
+      </div>
+    </div>
+  </sc-if>
   <sc-if value="{{ hasTip }}">
     <div style="{{ tipStyle }}">
       <div style="display:flex;align-items:center;gap:7px;font-weight:800;font-size:12.5px;margin-bottom:4px"><span style="{{ tipDotStyle }}"></span>{{ tipTitle }}</div>
@@ -885,6 +901,15 @@ input{outline:none}
             <div style="display:flex;gap:4px;flex-wrap:wrap"><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
           </div>
         </sc-for>
+      </sc-if>
+      <sc-if value="{{ edIsDec }}">
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ edDecOpts }}" as="o" hint-placeholder-count="2"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+        <div style="font-size:12px;font-weight:600;color:#6f665c;line-height:1.4">{{ edDecHint }}</div>
+      </sc-if>
+      <sc-if value="{{ edIsNc }}">
+        <div style="font-size:12px;font-weight:600;color:#6f665c;line-height:1.4">{{ edNcTodo }}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ edNcOpts }}" as="o" hint-placeholder-count="2"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div>
+        <sc-if value="{{ edHasNcHint }}"><div style="font-size:12px;font-weight:700;color:#9c5238;line-height:1.4">{{ edNcHint }}</div></sc-if>
       </sc-if>
       <sc-if value="{{ edIsOpts }}"><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ edOpts }}" as="o" hint-placeholder-count="3"><button sc-camel-on-click="{{ o.onClick }}" style="{{ o.style }}">{{ o.label }}</button></sc-for></div></sc-if>
       <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
@@ -1021,7 +1046,7 @@ input{outline:none}
 
   <section style="max-width:1200px;margin:0 auto;padding:12px 22px 0;display:flex;flex-direction:column;gap:12px">
     <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch">
-      <div style="{{ verdictStyle }}">
+      <div id="hactt-verdict" style="{{ verdictStyle }}">
         <span style="{{ verdictKickerStyle }}">{{ verdictKicker }}</span>
         <div style="{{ verdictTitleStyle }}">{{ verdictTitle }}</div>
         <div style="{{ verdictDetailStyle }}">{{ verdictDetail }}</div>
@@ -1031,6 +1056,26 @@ input{outline:none}
             <span style="{{ v.style }}"><span style="{{ v.glyphStyle }}">{{ v.glyph }}</span>{{ v.label }}</span>
           </sc-for>
         </div>
+        <sc-if value="{{ decShow }}">
+          <div style="{{ decBoxStyle }}">
+            <span style="{{ decKickerStyle }}">Team decision</span>
+            <sc-if value="{{ decNone }}">
+              <div style="display:flex;flex-wrap:wrap;gap:7px">
+                <sc-for list="{{ decBtns }}" as="b" hint-placeholder-count="2"><button class="hactt-ev" sc-camel-on-click="{{ b.onClick }}" style="{{ b.style }}">{{ b.label }}</button></sc-for>
+              </div>
+              <span style="{{ decHintStyle }}">{{ decHint }}</span>
+            </sc-if>
+            <sc-if value="{{ decHas }}">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="{{ decPillStyle }}">{{ decPill }}</span>
+                <span style="{{ decWhenStyle }}">{{ decWhen }}</span>
+                <span style="flex:1"></span>
+                <button class="hactt-ev" sc-camel-on-click="{{ onDecChange }}" style="{{ decChangeStyle }}">Change decision</button>
+              </div>
+              <sc-if value="{{ hasDecNcLine }}"><span style="{{ decHintStyle }}">{{ decNcLine }}</span></sc-if>
+            </sc-if>
+          </div>
+        </sc-if>
       </div>
       <div style="flex:1 1 360px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#e6ddd0;border:1px solid #e6ddd0;border-radius:14px;overflow:hidden">
         <sc-for list="{{ stats }}" as="k" hint-placeholder-count="4">
@@ -1042,6 +1087,33 @@ input{outline:none}
         </sc-for>
       </div>
     </div>
+
+    <sc-if value="{{ ncShow }}">
+      <div id="hactt-nc" style="{{ ncCardStyle }}">
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+          <span style="font-family:'Source Serif 4',serif;font-size:16px;font-weight:700;color:#2c2825;white-space:nowrap">Hourly neuro checks · RN</span>
+          <span style="font-size:11.5px;color:#a59a8d">{{ ncSub }}</span>
+          <span style="flex:1"></span>
+          <sc-if value="{{ hasNcRows }}"><span style="{{ ncCountStyle }}">{{ ncCount }}</span></sc-if>
+        </div>
+        <div style="font-size:12px;font-weight:600;color:#6f665c;line-height:1.4;margin-bottom:9px">{{ ncWhat }}</div>
+        <sc-if value="{{ hasNcRows }}">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:7px">
+            <sc-for list="{{ ncRows }}" as="r" hint-placeholder-count="5">
+              <div style="{{ r.rowStyle }}">
+                <button class="hactt-ev" sc-camel-on-click="{{ r.onBox }}" style="{{ r.boxStyle }}">{{ r.glyph }}</button>
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
+                  <span style="font-size:13.5px;font-weight:700;color:#2c2825;font-variant-numeric:tabular-nums">{{ r.label }}</span>
+                  <span style="{{ r.subStyle }}">{{ r.sub }}</span>
+                </div>
+                <button class="hactt-ev" sc-camel-on-click="{{ r.onEdit }}" style="{{ r.editStyle }}">{{ r.editLabel }}</button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ ncNone }}"><div style="font-size:12.5px;font-weight:600;color:#8a6620;background:#f6ecd6;border-radius:9px;padding:8px 11px">{{ ncNoneText }}</div></sc-if>
+      </div>
+    </sc-if>
 
     <sc-if value="{{ hasNext }}">
       <div style="background:#fdfbf7;border:1px solid #e6ddd0;border-radius:14px;padding:12px 14px">

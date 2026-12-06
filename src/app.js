@@ -28,8 +28,8 @@ class Component extends DCLogic {
   CENTERS = ['SLN','OAK','ROS','SF','SCL','WCR','LVL2','STAN'];
   centerIds(){ const s=this.state&&this.state.authStatus; return (s&&Array.isArray(s.centers)&&s.centers.length)?s.centers.map(c=>c.center):this.CENTERS; }
   centerName(c){ const s=this.state&&this.state.authStatus; const r=s&&Array.isArray(s.centers)?s.centers.find(x=>x.center===c):null; return r&&r.name?r.name:''; }
-  DOCKEYS = ['path','listId','vals','snaps','center','birth','checked','expanded','tray','dismissed','bw','sarnat','apgar','apgarDone','detail','sarnatLog','sarnatHol','nextSarnat','cordArt','cordVen','babyGases','gasTouched','perinatal','sigResus','dataOpen','order','ga','custom','listSnap'];
-  blank(){ return {path:'hie',listId:'hie',vals:{},snaps:{},center:'',birth:Date.now(),checked:{},expanded:{s1:true},tray:{},dismissed:{},bw:'',sarnat:{},apgar:{},apgarDone:false,detail:{},sarnatLog:[],sarnatHol:'',nextSarnat:0,cordArt:{},cordVen:{},babyGases:[],gasTouched:false,perinatal:{},sigResus:{},dataOpen:false,order:this.data.map(x=>x.id),ga:{w:'',d:''},custom:{},listSnap:null}; }
+  DOCKEYS = ['path','listId','vals','snaps','center','birth','checked','expanded','tray','dismissed','bw','sarnat','apgar','apgarDone','detail','sarnatLog','sarnatHol','nextSarnat','cordArt','cordVen','babyGases','gasTouched','perinatal','sigResus','dataOpen','order','ga','custom','listSnap','coolDecs'];
+  blank(){ return {path:'hie',listId:'hie',vals:{},snaps:{},center:'',birth:Date.now(),checked:{},expanded:{s1:true},tray:{},dismissed:{},bw:'',sarnat:{},apgar:{},apgarDone:false,detail:{},sarnatLog:[],sarnatHol:'',nextSarnat:0,cordArt:{},cordVen:{},babyGases:[],gasTouched:false,perinatal:{},sigResus:{},dataOpen:false,order:this.data.map(x=>x.id),ga:{w:'',d:''},custom:{},listSnap:null,coolDecs:[]}; }
   admitBlank(){ return {admitPath:'',ed:null,vd:{},vdErr:{},switchArm:false,fbOpen:false,resetOpen:false,admitCenter:this.myCenter(),admitErr:'',resetText:'',handoffOpen:false,admitTime:'',admitBw:'',admitGa:'',admitG:{cordArt:{},cordVen:{},baby:[]},agf:null,gf:null,hd:{},hdErr:{},admitSar:{},admitSarOpen:false,admitApgar:{},admitApgarOpen:false,editSec:null,addDraft:{},itemDraft:{},titleDraft:{},newCard:'',resetSec:null,delCard:null}; }
   fromDoc(d){ const b=this.blank(), o={}; this.DOCKEYS.forEach(k=>{ o[k]=(d&&d[k]!==undefined)?d[k]:b[k]; });
     o.cordArt=(o.cordArt&&o.cordArt.t)?o.cordArt:{}; o.cordVen=(o.cordVen&&o.cordVen.t)?o.cordVen:{};
@@ -37,6 +37,8 @@ class Component extends DCLogic {
     if(o.checked&&o.checked.s4k) delete o.checked.s4k;
     if(o.path!=='gh') o.path='hie'; if(!o.listId||!this.LISTS[o.listId]) o.listId=o.path==='gh'?'gh':'hie';
     o.vals=(o.vals&&typeof o.vals==='object')?o.vals:{}; o.snaps=(o.snaps&&typeof o.snaps==='object')?o.snaps:{};
+    o.coolDecs=(Array.isArray(o.coolDecs)?o.coolDecs:[]).filter(e=>e&&(e.d==='cool'||e.d==='nocool')&&typeof e.t==='number'&&isFinite(e.t))
+      .map(e=>({d:e.d,t:e.t,at:typeof e.at==='number'?e.at:e.t,checks:(e.checks&&typeof e.checks==='object')?e.checks:{}})).sort((a,b)=>a.t-b.t);
     return o; }
   pickDoc(s){ const o={occupied:true}; this.DOCKEYS.forEach(k=>{ o[k]=s[k]; }); if(this._cuNew&&s.custom===this._cuFrom) o.custom=this._cuNew; o.summary=this._summary||null; return o; }
 
@@ -48,7 +50,8 @@ class Component extends DCLogic {
     try{ this.editQ=JSON.parse(localStorage.getItem('hactt_editq_v1'))||[]; }catch(e){ this.editQ=[]; }
     let lc=''; try{ lc=localStorage.getItem('hactt_last_center')||''; }catch(e){}
     let rf=''; try{ rf=localStorage.getItem('hactt_role_v1')||''; }catch(e){}
-    return { now:Date.now(), sync:'local', authed:!!this.auth, loginMode:'team', loginCenter:lc, loginCode:'', loginErr:'', authStatus:null, admitted:!!d, listOpen:!!this.auth&&!d, patients:[], listLoaded:false, roleF:rf, ...this.admitBlank(), ...(d?this.fromDoc(d):this.blank()) };
+    const ncl=this.ncLocal();
+    return { now:Date.now(), sync:'local', authed:!!this.auth, loginMode:'team', loginCenter:lc, loginCode:'', loginErr:'', authStatus:null, admitted:!!d, listOpen:!!this.auth&&!d, patients:[], listLoaded:false, roleF:rf, ncHide:ncl.hide||{}, ncAck:ncl.ack||{}, ...this.admitBlank(), ...(d?this.fromDoc(d):this.blank()) };
   }
   state = this.loadState();
 
@@ -92,8 +95,8 @@ class Component extends DCLogic {
   async signOut(){
     try{ await this.flush(); await this.flushEdits(); }catch(_){}
     this.auth=null; this.slot=null; this.pending=new Map(); this.editQ=[];
-    try{ Object.keys(localStorage).filter(k=>/^hactt_(doc_|slot_v2|queue_v2|editq_v1|auth_v1)/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(_){}
-    this.seenRev=null; this.setState({...this.blank(),...this.admitBlank(),authed:false,admitted:false,listOpen:false,patients:[],loginCode:'',loginErr:'',sync:'local'}); this.loadAuthStatus(); try{ window.scrollTo(0,0); }catch(_){}
+    try{ Object.keys(localStorage).filter(k=>/^hactt_(doc_|slot_v2|queue_v2|editq_v1|auth_v1|nc_v1)/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(_){}
+    this.seenRev=null; this.setState({...this.blank(),...this.admitBlank(),authed:false,admitted:false,listOpen:false,patients:[],loginCode:'',loginErr:'',sync:'local',ncHide:{},ncAck:{}}); this.loadAuthStatus(); try{ window.scrollTo(0,0); }catch(_){}
   }
 
   persistLocal(doc,slot){ const id=slot||this.slot; if(!id) return; try{ if(doc) localStorage.setItem('hactt_doc_'+id, JSON.stringify(doc)); else localStorage.removeItem('hactt_doc_'+id); }catch(e){} }
@@ -416,7 +419,7 @@ class Component extends DCLogic {
   clearSarnatReminder(){ const ns={...this.state,nextSarnat:0}; this.setState({nextSarnat:0}); this.save(ns); }
 
   // ---- Per-baby list edits: the standard list (this.data) is never changed; edits live on the patient record ----
-  BUILD = 'demo-v5';
+  BUILD = 'demo-v6';
   sections(){
     const st=this.state, c=this.cuBase(), cx=this.ctxOf(), vals=st.vals||{};
     const g35=[st.path,st.listId,cx.ga,cx.bw,cx.breech,cx.intubated,JSON.stringify((vals.gh_linesused||{}).v||'')].join('|');
@@ -628,6 +631,37 @@ class Component extends DCLogic {
   setRoleF(r){ const v=this.state.roleF===r?'':r; this.setState({roleF:v}); try{ localStorage.setItem('hactt_role_v1',v); }catch(_){} }
   itemById(id){ for(const sec of this.sections()){ const it=sec.items.find(x=>x.id===id); if(it) return {it,sec}; } return null; }
 
+  // ---- Team cooling decision: a log on the timeline. "Not cooling" starts hourly RN neuro checks until the 6-h mark ----
+  // coolDecs = [{ d:'cool'|'nocool', t:decided (ms), at:logged (ms), checks:{ slotIndex:{ t:done (ms), res:'ok'|'chg' } } }], kept sorted by t.
+  // Slots run every hour from the decision while ≤ 6 h of life; a last one at the 6-h mark is added when the hourly series ends ≥ 30 min before it.
+  coolHrs(){ return (this.props && this.props.coolingWindowHours)||6; }
+  NC_TODO = 'Alertness · tone · suck · Moro · pupils · breathing · seizure-like movements';
+  decList(st){ st=st||this.state; return Array.isArray(st.coolDecs)?st.coolDecs:[]; }
+  curDec(st){ const l=this.decList(st); return l.length?{...l[l.length-1],idx:l.length-1}:null; }
+  decName(d){ return d==='cool'?'Cooling candidate':'Not cooling'; }
+  ncSlots(dec){ if(!dec||dec.d!=='nocool') return []; const H=3600000, end=this.state.birth+this.coolHrs()*H, due=[];
+    for(let t=dec.t+H; t<=end+60000; t+=H) due.push(t);
+    const last=due.length?due[due.length-1]:dec.t; if(end-last>=30*60000) due.push(end);
+    return due.map((d,k)=>{ const c=(dec.checks||{})[k]; return {k,due:d,final:Math.abs(d-end)<=60000,done:(c&&typeof c.t==='number')?c:null}; }); }
+  // status of the current "not cooling" series at time `now` — each slot is soon (10 min ahead), overdue until the next one comes up, then missed
+  ncModel(now){ const dec=this.curDec(); if(!dec||dec.d!=='nocool') return null; const end=this.state.birth+this.coolHrs()*3600000, SOON=10*60000;
+    const raw=this.ncSlots(dec);
+    const slots=raw.map((s,i)=>{ const wEnd=i+1<raw.length?raw[i+1].due-SOON:end+3600000; const state=s.done?'done':(now<s.due-SOON?'upcoming':(now<s.due?'soon':(now<wEnd?'over':'missed'))); return {...s,wEnd,state}; });
+    const cur=slots.find(s=>s.state==='soon'||s.state==='over')||null, next=slots.find(s=>s.state==='upcoming')||null;
+    return {dec,slots,cur,next,end,n:slots.length,doneN:slots.filter(s=>s.done).length,missedN:slots.filter(s=>s.state==='missed').length,chg:slots.filter(s=>s.done&&s.done.res==='chg'),closed:now>=end+3600000}; }
+  decWrite(list,extra){ list=list.slice().sort((a,b)=>a.t-b.t); this.setState({coolDecs:list,...(extra||{})}); this.save({...this.state,coolDecs:list});
+    // the patient-list summary is rebuilt on render — save once more after it so the list shows the team decision right away
+    const slot=this.slot; setTimeout(()=>{ if(this.slot===slot&&this.state.admitted&&this.state.coolDecs===list) this.save(); },120); }
+  ncLog(k,t,res){ const list=this.decList().map(e=>({...e})); const i=list.length-1; if(i<0||list[i].d!=='nocool') return;
+    list[i].checks={...(list[i].checks||{}),[k]:{t:t||this.nowMs(),res:res==='chg'?'chg':'ok'}}; this.decWrite(list); if(!(this.state.ncAck||{})[list[i].at]) this.ackNc(list[i].at); }
+  ncUnlog(k){ const list=this.decList().map(e=>({...e})); const i=list.length-1; if(i<0) return; const c={...(list[i].checks||{})}; delete c[k]; list[i].checks=c; this.decWrite(list); }
+  // one tap: log the check that is due now (or the next one, if none is due yet)
+  ncDoneNow(res){ const nc=this.ncModel(this.nowMs()); if(!nc) return; const s=nc.cur||nc.next; if(s) this.ncLog(s.k,this.nowMs(),res); }
+  ncLocal(){ try{ return JSON.parse(localStorage.getItem('hactt_nc_v1'))||{}; }catch(_){ return {}; } }
+  ncPersist(patch){ try{ const o={...this.ncLocal(),...patch}, cut=Date.now()-2*86400000; ['hide','ack'].forEach(k=>{ const m=o[k]||{}; Object.keys(m).forEach(x=>{ if(!(m[x]>cut)) delete m[x]; }); o[k]=m; }); localStorage.setItem('hactt_nc_v1',JSON.stringify(o)); }catch(_){} }
+  ncHideSlot(key){ const h={...(this.state.ncHide||{}),[key]:Date.now()}, at=String(key).split('_')[0], a={...(this.state.ncAck||{}),[at]:Date.now()}; this.setState({ncHide:h,ncAck:a}); this.ncPersist({hide:h,ack:a}); }
+  ackNc(at){ const a={...(this.state.ncAck||{}),[at]:Date.now()}; this.setState({ncAck:a}); this.ncPersist({ack:a}); }
+
   // ---- Header timeline editor: tap any event to change it right there ----
   edAnchor(ev){ try{ const tg=ev&&ev.currentTarget; const r=tg.getBoundingClientRect(); return {x:r.left+r.width/2,y:r.bottom,top:r.top}; }catch(_){ return {x:200,y:200,top:200}; } }
   openEd(spec,ev){ const st=this.state, a=this.edAnchor(ev), ed={...spec,...a,err:''};
@@ -635,14 +669,19 @@ class Component extends DCLogic {
     if(spec.kind==='gas'){ const g=spec.src==='baby'?(st.babyGases||[])[spec.idx]:st[spec.src]; if(spec.isNew||!g){ ed.isNew=true; ed.src=spec.src||this.nextSrc(this.gasStore('live')); ed.type='art'; ed.time=this.nowHM(); ed.ph=''; ed.pco2=''; ed.beMag=''; ed.bePos=false; }
       else { const bd=String(g.bd||''); Object.assign(ed,{type:g.type||'art',time:g.time||'',ph:g.ph||'',pco2:g.pco2||'',beMag:bd.replace(/^[-+−]/,''),bePos:this.bePos(g)}); } }
     if(spec.kind==='sar'){ const l=(st.sarnatLog||[])[spec.idx]; if(spec.isNew||!l){ ed.isNew=true; ed.sel={}; ed.time=this.nowHM(); } else { ed.sel={...(l.sel||{})}; ed.time=this.clock(l.t); } }
+    if(spec.kind==='dec'){ const e=this.decList()[spec.idx]; if(spec.isNew||!e){ const cur=this.curDec(); ed.isNew=true; ed.d=spec.d||(cur?(cur.d==='cool'?'nocool':'cool'):''); ed.time=this.nowHM(); } else { ed.d=e.d; ed.time=this.clock(e.t); } }
+    if(spec.kind==='nc'){ const nc=this.ncModel(this.nowMs()); if(!nc){ return; } let s=spec.k!=null?nc.slots.find(x=>x.k===spec.k):(nc.cur||nc.next);
+      if(!s){ this.setState({ed:{kind:'msg',...a,title:nc.n?'Every hourly neuro check for this decision is logged — tap a check on the timeline to change one.':'No hourly checks are scheduled — the decision was logged after the '+this.coolHrs()+'-hour mark.'},tip:null}); return; }
+      ed.k=s.k; ed.res=s.done?s.done.res:(spec.res||'ok'); ed.time=s.done?this.clock(s.done.t):this.nowHM(); }
     this.setState({ed,tip:null}); }
   quickAdd(kind,ev){ const st=this.state;
     if(kind==='gas'){ this.openEd({kind:'gas',isNew:true},ev); return; } if(kind==='sar'){ this.openEd({kind:'sar',isNew:true},ev); return; }
+    if(kind==='dec'){ this.openEd({kind:'dec',isNew:true},ev); return; } if(kind==='nc'){ this.openEd({kind:'nc'},ev); return; }
     const caps=kind==='temp'?['temp']:['glu']; let pick=null; this.sections().forEach(sec=>{ if(sec.after) return; sec.items.forEach(it=>{ if(!pick&&caps.includes(it.cap)&&((st.vals||{})[it.id]||{}).v==null) pick=it; }); });
     if(!pick){ this.setState({ed:{kind:'msg',...this.edAnchor(ev),title:'Every '+(kind==='temp'?'temperature':'glucose')+' on this list has a value — tap a dot on the timeline to change one.'}}); return; }
     this.openEd({kind:'val',id:pick.id},ev); }
   closeEd(){ if(this.state.ed) this.setState({ed:null}); }
-  edSet(patch){ this.setState(s=>({ed:s.ed?{...s.ed,...patch,err:''}:null})); }
+  edSet(patch){ this.setState(s=>({ed:s.ed?{...s.ed,err:'',...patch}:null})); } // any change clears the error; a patch that sets one shows it
   edSave(){ const st=this.state, ed=st.ed; if(!ed) return;
     if(ed.kind==='task'){ const t=this.hmToMs(ed.time); if(t==null){ this.edSet({err:'Enter a time'}); return; } const ck={...st.checked,[ed.id]:t}; const e=this.afterCheck(ck,ed.id); this.setState({checked:ck,expanded:e,ed:null}); this.save({...this.state,checked:ck,expanded:e}); return; }
     if(ed.kind==='val'){ const f=this.itemById(ed.id); if(!f) return; const t=this.hmToMs(ed.time); if(t==null){ this.edSet({err:'Enter a time'}); return; }
@@ -663,15 +702,26 @@ class Component extends DCLogic {
       const score=this.sarnatDef.reduce((a,r)=>a+r.opts[sel[r.k]][1],0), entry={score,hol:Math.round((t-st.birth)/360000)/10,t,sel:{...sel}};
       const log=(st.sarnatLog||[]).slice(); if(!ed.isNew&&log[ed.idx]) log[ed.idx]=entry; else log.push(entry); log.sort((x,y)=>x.t-y.t);
       const next=log[log.length-1].t+this.reminderInterval(); this.setState({sarnatLog:log,nextSarnat:next,ed:null}); this.save({...this.state,sarnatLog:log,nextSarnat:next}); return; }
+    if(ed.kind==='dec'||ed.kind==='nc'){ const t=this.hmToMs(ed.time), now=this.nowMs();
+      if(t==null){ this.edSet({err:'Enter a time'}); return; }
+      if(t<st.birth-60000){ this.edSet({err:'That time is before birth ('+this.clock(st.birth)+').'}); return; }
+      if(t>now+5*60000){ this.edSet({err:'That time is in the future.'}); return; }
+      if(ed.kind==='dec'){ if(ed.d!=='cool'&&ed.d!=='nocool'){ this.edSet({err:'Choose cooling candidate or not cooling.'}); return; }
+        const list=this.decList().map(e=>({...e}));
+        if(ed.isNew||!list[ed.idx]) list.push({d:ed.d,t,at:now,checks:{}}); else list[ed.idx]={...list[ed.idx],d:ed.d,t};
+        this.decWrite(list,{ed:null}); return; }
+      this.ncLog(ed.k,t,ed.res); this.setState({ed:null}); return; }
     this.setState({ed:null}); }
   edDelete(){ const st=this.state, ed=st.ed; if(!ed) return; if(!ed.delArm){ this.setState({ed:{...ed,delArm:true}}); return; }
     if(ed.kind==='task'||ed.kind==='val') this.uncheck(ed.id);
     if(ed.kind==='gas'&&!ed.isNew) this.gasRemove('live',ed.src,ed.idx);
     if(ed.kind==='sar'&&!ed.isNew){ const log=(st.sarnatLog||[]).filter((_,j)=>j!==ed.idx); const next=log.length?log[log.length-1].t+this.reminderInterval():0; this.setState({sarnatLog:log,nextSarnat:next}); this.save({...this.state,sarnatLog:log,nextSarnat:next}); }
+    if(ed.kind==='dec'&&!ed.isNew){ this.decWrite(this.decList().filter((_,j)=>j!==ed.idx),{ed:null}); return; }
+    if(ed.kind==='nc') this.ncUnlog(ed.k);
     this.setState({ed:null}); }
   edView(){ const st=this.state, ed=st.ed, self=this; if(!ed) return {edOpen:false};
     const vw=(typeof window!=='undefined'?window.innerWidth:1000), vh=(typeof window!=='undefined'?window.innerHeight:800);
-    const W=Math.min(ed.kind==='sar'?560:360,vw-16), H=ed.kind==='sar'?Math.min(620,vh-24):(ed.kind==='gas'?330:250);
+    const W=Math.min(ed.kind==='sar'?560:(ed.kind==='dec'||ed.kind==='nc'?380:360),vw-16), H=ed.kind==='sar'?Math.min(620,vh-24):(ed.kind==='gas'?330:(ed.kind==='dec'||ed.kind==='nc'?320:250));
     let top=ed.y+10; if(top+H>vh-8) top=Math.max(8,ed.top-10-H); if(top<8) top=8;
     const box={position:'fixed',left:Math.max(8,Math.min(vw-W-8,ed.x-W/2))+'px',top:top+'px',width:W+'px',maxHeight:(vh-16)+'px',overflowY:'auto',zIndex:90,background:'#fdfbf7',color:'#2c2825',border:'1px solid #d8cdbb',borderRadius:'14px',padding:'13px 14px',boxShadow:'0 18px 44px -14px rgba(44,40,37,.45)',display:'flex',flexDirection:'column',gap:'9px'};
     const segA={border:'1px solid #2c2825',background:'#2c2825',color:'#fff',borderRadius:'8px',padding:'7px 11px',fontSize:'12.5px',fontWeight:700,cursor:'pointer'}, segI={border:'1px solid #e0d6c5',background:'#fff',color:'#4a443d',borderRadius:'8px',padding:'7px 11px',fontSize:'12.5px',fontWeight:600,cursor:'pointer'};
@@ -680,7 +730,26 @@ class Component extends DCLogic {
       edKey:(e)=>{ if(e&&e.key==='Enter'){ e.preventDefault&&e.preventDefault(); self.edSave(); } if(e&&e.key==='Escape') self.closeEd(); },
       edCanDelete:!ed.isNew&&ed.kind!=='msg',edDelLabel:ed.delArm?'Tap again to confirm':(ed.kind==='task'?'Mark not done':(ed.kind==='val'?'Clear':'Delete')),
       edDelStyle:{border:'1px solid '+(ed.delArm?'#b16a51':'#e0c9bd'),background:ed.delArm?'#b16a51':'#f7ece6',color:ed.delArm?'#fff':'#9c5238',borderRadius:'9px',padding:'8px 12px',fontSize:'12.5px',fontWeight:700,cursor:'pointer'},
-      edSaveLabel:ed.isNew?'Add':'Save', edCanSave:ed.kind!=='msg', edShowTime:ed.kind!=='msg'&&!(ed.kind==='gas'&&ed.src!=='baby'), edTimeLabel:ed.kind==='sar'?'Time performed':(ed.kind==='gas'?'Time drawn':'Time')};
+      edSaveLabel:ed.isNew?'Add':'Save', edCanSave:ed.kind!=='msg', edShowTime:ed.kind!=='msg'&&!(ed.kind==='gas'&&ed.src!=='baby'), edTimeLabel:ed.kind==='sar'?'Time performed':(ed.kind==='gas'?'Time drawn':(ed.kind==='dec'?'Time decided':(ed.kind==='nc'?'Time done':'Time'))),
+      edIsDec:ed.kind==='dec', edIsNc:ed.kind==='nc'};
+    if(ed.kind==='dec'){ const list=this.decList(), cur=this.curDec(), e=ed.isNew?null:list[ed.idx], H=3600000;
+      v.edTitle=ed.isNew?(cur?'Change the cooling decision':'Log the cooling decision'):('Cooling decision · entry '+(ed.idx+1)+' of '+list.length);
+      v.edSub=ed.isNew?(cur?'Adds a new entry — '+this.decName(cur.d).toLowerCase()+' ('+this.clock(cur.t)+') stays on the timeline':'Goes on the timeline · any team member can log it'):('Logged for '+this.clock(e.t)+' · '+this.ageTxt(e.t));
+      const segC={...segA,background:'#138a9c',borderColor:'#138a9c'}, segN={...segA,background:'#8a6620',borderColor:'#8a6620'};
+      v.edDecOpts=[['cool','Cooling candidate'],['nocool','Not cooling']].map(p=>({label:p[1],onClick:()=>self.edSet({d:p[0]}),style:ed.d===p[0]?(p[0]==='cool'?segC:segN):segI}));
+      const t=this.hmToMs(ed.time), coolHrs=this.coolHrs();
+      if(ed.d==='nocool'){ const sl=t!=null?this.ncSlots({d:'nocool',t,checks:{}}):[]; v.edDecHint=sl.length?('Starts RN neuro checks every hour until '+coolHrs+' h of life: '+sl.map(s=>this.clock(s.due)).join(' · ')):('Decided after the '+coolHrs+'-hour mark — no hourly checks will be scheduled.'); }
+      else if(ed.d==='cool') v.edDecHint='Confirms the baby is a cooling candidate — continue the cooling pathway (target 33.5 °C within '+coolHrs+' h).';
+      else v.edDecHint='Choose one.';
+      if(e){ const nChk=e.d==='nocool'?Object.keys(e.checks||{}).length:0; v.edDelLabel=ed.delArm?(nChk?'Tap again — also removes '+nChk+' logged check'+(nChk===1?'':'s'):'Tap again to confirm'):'Remove entry'; }
+      v.edSaveLabel=ed.isNew?'Log decision':'Save'; }
+    if(ed.kind==='nc'){ const nc=this.ncModel(this.nowMs()), s=nc?nc.slots.find(x=>x.k===ed.k):null;
+      if(s){ v.edTitle='RN neuro check · due '+this.clock(s.due)+(s.final?' (6-h mark)':''); v.edSub='Check '+(s.k+1)+' of '+nc.n+' · '+this.ageTxt(s.due)+' · not cooling — hourly until '+this.coolHrs()+' h'+(s.done?' · done '+this.clock(s.done.t):'');
+        v.edCanDelete=!!s.done; v.edDelLabel=ed.delArm?'Tap again to confirm':'Mark not done'; v.edSaveLabel=s.done?'Save':'Log check'; }
+      v.edNcTodo=this.NC_TODO;
+      const segOk={...segA,background:'#3f6b52',borderColor:'#3f6b52'}, segChg={...segA,background:'#9c5238',borderColor:'#9c5238'};
+      v.edNcOpts=[['ok','No change'],['chg','Change → tell the neonatologist']].map(p=>({label:p[1],onClick:()=>self.edSet({res:p[0]}),style:ed.res===p[0]?(p[0]==='ok'?segOk:segChg):segI}));
+      v.edNcHint=ed.res==='chg'?'Flags the change in Do next: repeat the modified Sarnat and reconsider cooling'+(this.nowMs()<this.state.birth+this.coolHrs()*3600000?' — it can still start before '+this.coolHrs()+' h.':'.'):''; v.edHasNcHint=!!v.edNcHint; }
     if(ed.kind==='val'||ed.kind==='task'){ const f=this.itemById(ed.id); if(f){ const it=f.it; v.edTitle=it.label; v.edSub=(f.sec.title||'')+(st.checked[ed.id]?' · done '+this.clock(st.checked[ed.id])+' ('+this.ageTxt(st.checked[ed.id])+')':' · not done yet');
       v.edIsOpts=it.cap==='choice'||it.cap==='multi'; v.edIsEntry=!!it.cap&&!v.edIsOpts; v.edVal=ed.val||''; v.onEdVal=(e)=>self.edSet({val:e.target.value});
       v.edUnit=it.cap==='temp'||it.cap==='roomtemp'?'°F or °C':(it.cap==='glu'?'mg/dL':(it.cap==='fio2'?'%':(it.unit||''))); v.edPlaceholder=it.cap==='temp'?(this.units()==='F'?'98.2':'36.8'):(it.cap==='roomtemp'?(this.units()==='F'?'78':'25.5'):(it.placeholder||''));
@@ -734,6 +803,7 @@ class Component extends DCLogic {
     if(target==='gases'){ this.setState({gasShut:false}); id='hactt-gases'; }
     else if(target==='sarnat'){ this.setState({sarShut:false}); id='hactt-sarnat'; }
     else if(target==='header'){ id='hactt-top'; }
+    else if(target==='nc'||target==='verdict'){ id='hactt-'+target; }
     else { const e={...this.state.expanded,[target]:true}; const ns={...this.state,expanded:e}; this.setState({expanded:e}); this.save(ns); id='hactt-sec-'+target; }
     setTimeout(()=>{ try{ this.scrollToId(id); if(target==='header'){ const i=document.getElementById('hactt-bw'); if(i) i.focus(); } if(target==='gases'){ const i=document.getElementById('hactt-gf-ph'); if(i) i.focus({preventScroll:true}); } }catch(_){} },120);
   }
@@ -790,6 +860,7 @@ class Component extends DCLogic {
   tlModel(SEC,now,coolHrs){
     const st=this.state, gh=this.isGh(), ck=st.checked||{}, vals=st.vals||{}, birth=st.birth, self=this, tips={};
     const ageMin=Math.max(0,(now-birth)/60000);
+    const decs=gh?[]:this.decList(), nc=gh?null:this.ncModel(now);
     let X, T, ticks=[];
     if(gh){ T=ageMin<=55?60:(ageMin<=85?90:(ageMin<=115?120:Math.min(360,Math.ceil((ageMin+20)/60)*60)));
       X=m=>Math.max(0,Math.min(100,m/T*100)); const step=T<=60?5:(T<=120?10:30), lab=T<=60?10:(T<=120?20:60);
@@ -811,12 +882,16 @@ class Component extends DCLogic {
     else { const secItems=id=>{ const s=SEC.find(x=>x.id===id); return s?s.items.map(it=>[it,s]):[]; };
       const defs=[[0,10,'Delivery room','s1'],[10,60,'Screen & decide','s2'],[60,coolHrs*60,'Cooling window','s3'],[coolHrs*60,T,'After '+coolHrs+' h','']];
       defs.forEach(d=>{ if(d[1]<=d[0]) return; const its=d[3]?secItems(d[3]):[]; const done=its.filter(p=>ck[p[0].id]).length;
-        bands.push({a:d[0],b:d[1],label:d[2],count:its.length?done+'/'+its.length:'',state:its.length&&done===its.length?'done':(ageMin>d[1]?(its.length?'over':'past'):(ageMin>d[0]?'now':'next')),items:its}); }); }
+        bands.push({a:d[0],b:d[1],label:d[2],count:its.length?done+'/'+its.length:'',state:its.length&&done===its.length?'done':(ageMin>d[1]?(its.length?'over':'past'):(ageMin>d[0]?'now':'next')),items:its}); });
+      // not cooling: the cooling-window band becomes the hourly neuro-check window
+      const cw=bands.find(b=>b.label==='Cooling window'); if(cw&&nc&&nc.n){ const anyOver=nc.slots.some(s=>s.state==='over'||s.state==='missed');
+        Object.assign(cw,{label:'Not cooling · neuro checks q1h',count:nc.doneN+'/'+nc.n,state:nc.doneN===nc.n?'done':(anyOver?'over':(ageMin>cw.a?'now':'next')),items:[],tap:()=>self.goTo('nc'),
+          tipLines:nc.slots.map(s=>[(s.done?'✓ ':'☐ ')+'Neuro check '+this.clock(s.due)+(s.done?' · done '+this.clock(s.done.t)+(s.done.res==='chg'?' · change':''):(s.state==='missed'?' · missed':(s.state==='over'?' · overdue':''))),!!s.done,s.state==='over'||s.state==='missed'])}); } }
     const BT={done:['#e3efe7','#3f6b52','#cfe0d4'],over:['#f6e2d9','#9c5238','#e6c3b4'],now:['#f8edd5','#7a5a17','#e3c27f'],next:['#f3eee5','#8a7f70','#e6ddd0'],past:['#efe8dc','#8a7f70','#e6ddd0']};
     const bandV=bands.map((b,i)=>{ const l=X(b.a), w=Math.max(0,X(b.b)-X(b.a)), c=BT[b.state]; const key='band_'+i;
-      tips[key]={title:b.label+(b.count?' · '+b.count+' done':''),kind:'band',color:c[1],lines:b.items.length?b.items.map(p=>[(ck[p[0].id]?'✓ ':'☐ ')+(p[0].timerLabel||p[0].label),!!ck[p[0].id],!ck[p[0].id]&&b.state==='over']):[['No timed tasks',true]]};
-      return {label:w>7?b.label:'',count:w>4?b.count:'',onEnter:(ev)=>self.showTip(key,ev),onLeave:()=>self.hideTip(key),onTap:()=>{ const p=b.items.find(q=>!ck[q[0].id])||b.items[0]; if(p) self.goTo(p[1].id); },
-        style:{position:'absolute',left:'calc('+l+'% + 1px)',width:'calc('+w+'% - 2px)',top:'0',bottom:'0',background:c[0],border:'1px solid '+c[2],borderRadius:'6px',display:'flex',alignItems:'center',gap:'6px',padding:'0 7px',overflow:'hidden',cursor:b.items.length?'pointer':'default',boxShadow:b.state==='now'?'inset 0 -3px 0 '+c[2]:'none'},
+      tips[key]={title:b.label+(b.count?' · '+b.count+' done':''),kind:'band',color:c[1],lines:b.tipLines||(b.items.length?b.items.map(p=>[(ck[p[0].id]?'✓ ':'☐ ')+(p[0].timerLabel||p[0].label),!!ck[p[0].id],!ck[p[0].id]&&b.state==='over']):[['No timed tasks',true]])};
+      return {label:w>7?b.label:'',count:w>4?b.count:'',onEnter:(ev)=>self.showTip(key,ev),onLeave:()=>self.hideTip(key),onTap:()=>{ if(b.tap){ b.tap(); return; } const p=b.items.find(q=>!ck[q[0].id])||b.items[0]; if(p) self.goTo(p[1].id); },
+        style:{position:'absolute',left:'calc('+l+'% + 1px)',width:'calc('+w+'% - 2px)',top:'0',bottom:'0',background:c[0],border:'1px solid '+c[2],borderRadius:'6px',display:'flex',alignItems:'center',gap:'6px',padding:'0 7px',overflow:'hidden',cursor:(b.items.length||b.tap)?'pointer':'default',boxShadow:b.state==='now'?'inset 0 -3px 0 '+c[2]:'none'},
         labelStyle:{fontSize:'11px',fontWeight:700,color:c[1],whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'},countStyle:{fontSize:'10.5px',fontWeight:700,color:c[1],opacity:.8,marginLeft:'auto',whiteSpace:'nowrap'}}; });
 
     // --- events: tasks with a time (dots + labels, stacked in lanes so labels never overlap) ---
@@ -826,7 +901,10 @@ class Component extends DCLogic {
         evs.push({key:'ev_'+it.id,m:minOf(t),label:(it.ev||it.label.split(/[—(·]/)[0].trim().slice(0,22))+(vs&&it.cap!=='multi'?' · '+vs:''),kind:'task',color:it.critical?'#2f5f8a':'#5f8d75',t,open:{kind:it.cap?'val':'task',id:it.id},
           title:it.label,lines:[[(vs?vs+' · ':'')+'done '+this.clock(t)+' · '+this.ageTxt(t),true]].concat(it.deadlineMin?[[(minOf(t)<=it.deadlineMin?'✓ within ':'⚠ after ')+'the '+it.deadlineMin+'-minute target',false,minOf(t)>it.deadlineMin]]:[]).concat([['Tap to change the time or undo',true]])}); }); }
     else { const evMap={s2iv:'IV · gas · glucose',s2os:'Cooling order set',s2vitk:'Vitamin K',s2ul:'UAC / UVC',s2bg:'Babygram',s2abx:'Antibiotics',s2c:'Passive cooling',s3a:'Target 33.5 °C',s3e:'aEEG on',s4j:'Blood culture',s11reg:'HIE registry',s1e:'Apgars',s1d:'Cord gases'};
-      Object.keys(evMap).forEach(id=>{ const t=ck[id]; if(typeof t==='number') evs.push({key:'ev_'+id,m:minOf(t),label:evMap[id],kind:'task',color:'#5f8d75',t,open:{kind:'task',id},title:evMap[id],lines:[['Checked '+this.clock(t)+' · '+this.ageTxt(t),true],['Tap to change the time or undo',true]]}); }); }
+      Object.keys(evMap).forEach(id=>{ const t=ck[id]; if(typeof t==='number') evs.push({key:'ev_'+id,m:minOf(t),label:evMap[id],kind:'task',color:'#5f8d75',t,open:{kind:'task',id},title:evMap[id],lines:[['Checked '+this.clock(t)+' · '+this.ageTxt(t),true],['Tap to change the time or undo',true]]}); });
+      decs.forEach((e,i)=>{ const cool=e.d==='cool', later=i<decs.length-1;
+        evs.push({key:'ev_dec_'+i,m:minOf(e.t),label:'Decision · '+(cool?'cooling candidate':'not cooling'),kind:'dec',color:cool?'#138a9c':'#8a6620',t:e.t,open:{kind:'dec',idx:i},title:'Team decision · '+this.decName(e.d).toLowerCase(),
+          lines:[[this.clock(e.t)+' · '+this.ageTxt(e.t),true]].concat(later?[['Superseded by a later decision',true]]:(cool?[['Continue the cooling pathway',false]]:[['RN neuro checks every hour until '+coolHrs+' h of life',false,true]])).concat([['Tap to change or remove',true]])}); }); }
     evs.sort((a,b)=>a.m-b.m);
     const tlW=(typeof window!=='undefined'&&window.innerWidth)?Math.max(620,Math.min(1160,window.innerWidth-90)):1000;
     const lanes=[]; const evV=evs.filter(e=>e.m>=-0.5&&e.m<=T).map(e=>{ const x=X(Math.max(0,e.m)); const wPct=Math.min(40,(e.label.length*6.4+22)/tlW*100);
@@ -834,9 +912,9 @@ class Component extends DCLogic {
       const right=x+wPct>99; lanes[L]=right?x:x+wPct; tips[e.key]={title:e.title,kind:e.kind,color:e.color,lines:e.lines};
       return {label:e.label,onEnter:(ev)=>self.showTip(e.key,ev),onLeave:()=>self.hideTip(e.key),onTap:(ev)=>self.openEd(e.open,ev),
         style:{position:'absolute',left:x+'%',bottom:(L*22+2)+'px',transform:right?'translateX(-100%)':'none',display:'flex',flexDirection:right?'row-reverse':'row',alignItems:'center',gap:'4px',whiteSpace:'nowrap',cursor:'pointer',padding:'2px 0'},
-        dotStyle:{width:'9px',height:'9px',borderRadius:'99px',background:e.color,boxShadow:'0 0 0 2px #fdfbf7',flex:'0 0 auto',marginLeft:right?0:'-4.5px',marginRight:right?'-4.5px':0},
-        stemStyle:{position:'absolute',left:x+'%',bottom:'0',height:(L*22+8)+'px',width:'1px',background:'#d8cdbb'},
-        labelStyle:{fontSize:'11.5px',fontWeight:700,color:'#2c2825',background:'rgba(253,251,247,.95)',border:'1px solid #ece4d6',borderRadius:'6px',padding:'1px 6px'}}; });
+        dotStyle:{width:'9px',height:'9px',borderRadius:'99px',background:e.color,boxShadow:e.kind==='dec'?'0 0 0 2px #fdfbf7,0 0 0 3.5px '+e.color:'0 0 0 2px #fdfbf7',flex:'0 0 auto',marginLeft:right?0:'-4.5px',marginRight:right?'-4.5px':0},
+        stemStyle:{position:'absolute',left:x+'%',bottom:'0',height:(L*22+8)+'px',width:e.kind==='dec'?'2px':'1px',background:e.kind==='dec'?e.color:'#d8cdbb',opacity:e.kind==='dec'?.55:1},
+        labelStyle:e.kind==='dec'?{fontSize:'11.5px',fontWeight:800,color:'#fff',background:e.color,border:'1px solid '+e.color,borderRadius:'6px',padding:'1px 6px'}:{fontSize:'11.5px',fontWeight:700,color:'#2c2825',background:'rgba(253,251,247,.95)',border:'1px solid #ece4d6',borderRadius:'6px',padding:'1px 6px'}}; });
     const evH=Math.max(1,lanes.length)*22+8;
 
     // --- measurement tracks: each its own small chart on the shared time axis ---
@@ -847,12 +925,13 @@ class Component extends DCLogic {
         const right=x>88, below=y<34;
         return {onEnter:(ev)=>self.showTip(key,ev),onLeave:()=>self.hideTip(key),onTap:(ev)=>self.openEd(p.open,ev),label:p.label,
           hitStyle:{position:'absolute',left:x+'%',top:y+'%',width:'26px',height:'26px',marginLeft:'-13px',marginTop:'-13px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',zIndex:2},
-          dotStyle:{width:o.diamond?'9px':'10px',height:o.diamond?'9px':'10px',borderRadius:o.diamond?'2px':'99px',transform:o.diamond?'rotate(45deg)':'none',background:p.color,boxShadow:'0 0 0 2px #fdfbf7'},
+          dotStyle:{width:o.diamond?'9px':'10px',height:o.diamond?'9px':'10px',borderRadius:o.diamond?'2px':'99px',transform:o.diamond?'rotate(45deg)':'none',background:p.hollow?'#fdfbf7':p.color,border:p.hollow?'2px solid '+p.color:'none',boxSizing:'border-box',boxShadow:'0 0 0 2px #fdfbf7'},
           labelStyle:{position:'absolute',left:x+'%',top:y+'%',transform:'translate('+(right?'calc(-100% - 8px)':'8px')+','+(below?'2px':'calc(-100% - 2px)')+')',fontSize:'11px',fontWeight:700,color:'#2c2825',whiteSpace:'nowrap',pointerEvents:'none',fontVariantNumeric:'tabular-nums'}}; });
       const poly=o.line&&pts.length>1?pts.map(p=>X(Math.max(0,p.m)).toFixed(2)+','+Y(p.v).toFixed(2)).join(' '):'';
       tracks.push({label:o.label,sub:o.sub||'',empty:!pts.length,emptyText:o.empty||'',points:pv,poly,hasPoly:!!poly,polyColor:o.polyColor||'#8a7f70',
         boxStyle:{position:'relative',height:H+'px',borderTop:'1px solid #efe7da'},
-        bandStyle:o.band?{position:'absolute',left:'0',right:'0',top:Y(o.band[1])+'%',height:(Y(o.band[0])-Y(o.band[1]))+'%',background:o.bandColor||'rgba(95,141,117,.13)'}:{display:'none'},
+        bandStyle:o.band?{position:'absolute',left:'0',right:'0',top:Y(o.band[1])+'%',height:(Y(o.band[0])-Y(o.band[1]))+'%',background:o.bandColor||'rgba(95,141,117,.13)'}
+          :(o.xband?{position:'absolute',top:'0',bottom:'0',left:X(Math.max(0,o.xband[0]))+'%',width:Math.max(0,X(o.xband[1])-X(Math.max(0,o.xband[0])))+'%',background:o.bandColor||'rgba(191,143,68,.1)',borderLeft:'2px solid rgba(138,102,32,.35)'}:{display:'none'}),
         refs:(o.refs||[]).map(r=>({label:r[1],style:{position:'absolute',left:'0',right:'0',top:Y(r[0])+'%',height:'1px',background:r[2]||'#e0c9bd'},labelStyle:{position:'absolute',right:'2px',top:Y(r[0])+'%',transform:'translateY(-100%)',fontSize:'9.5px',fontWeight:700,color:r[3]||'#b07a63'}}))}); };
     if(gh){ const F=this.units()==='F'; const tP=[], gP=[], fP=[];
       allItems.forEach(p=>{ const it=p[0], v=(vals[it.id]||{}).v, t=ck[it.id]; if(v==null||typeof t!=='number') return; const m=minOf(t), when=this.clock(t)+' · '+this.ageTxt(t);
@@ -871,7 +950,15 @@ class Component extends DCLogic {
       (st.sarnatLog||[]).forEach((l,i)=>{ const nv=this.neuroEval(l.sel); sP.push({m:minOf(l.t),v:Number(l.score),color:'#6b5ea8',label:String(l.score),open:{kind:'sar',idx:i},tipTitle:'Modified Sarnat '+l.score+' · '+this.clock(l.t)+' · '+l.hol+' h',
         tipLines:(l.sel?this.sarnatDef.filter(r=>l.sel[r.k]!=null&&r.opts[l.sel[r.k]][1]>0).map(r=>[r.label+': '+r.opts[l.sel[r.k]][0]+' ('+r.opts[l.sel[r.k]][1]+')',false,true]):[]).concat(nv?[['Neuro criterion: '+(nv.lvl==='met'?'met':(nv.lvl==='disc'?'team discretion':'not met'))+' — '+nv.why,false,true]]:[]).concat([['Tap to change findings or time',true]])}); });
       mkTrack({id:'trP',label:'Gas pH',sub:'≤ 7.00 severe · ≤ 7.15 moderate',lo:6.75,hi:7.45,pts:gP,line:false,refs:[[7.0,'7.00','#e6c3b4','#9c5238'],[7.15,'7.15','#ecdcb8','#8a6620']],empty:'Tap + Gas to add one'});
-      mkTrack({id:'trS',label:'Modified Sarnat',sub:'score · higher = more encephalopathy',lo:0,hi:22,pts:sP,line:true,diamond:true,polyColor:'#b9b0dc',h:46,empty:'Tap + Sarnat to log an evaluation'}); }
+      mkTrack({id:'trS',label:'Modified Sarnat',sub:'score · higher = more encephalopathy',lo:0,hi:22,pts:sP,line:true,diamond:true,polyColor:'#b9b0dc',h:46,empty:'Tap + Sarnat to log an evaluation'});
+      // hourly RN neuro checks (not cooling): hollow = due, filled = done (red if a change was reported); earlier series keep their done checks
+      const nP=[]; decs.forEach((e,i)=>{ if(e.d!=='nocool') return; const isCur=nc&&i===decs.length-1; const slots=isCur?nc.slots:this.ncSlots(e).filter(s=>s.done);
+        slots.forEach(s=>{ const d=s.done, chg=!!(d&&d.res==='chg'), st8=isCur?s.state:'done';
+          const col=d?(chg?'#c2412d':'#3f8f6b'):(st8==='over'||st8==='missed'?'#c2412d':(st8==='soon'?'#e08a1e':'#a59a8d'));
+          nP.push({m:minOf(d?d.t:s.due),v:1,color:col,hollow:!d,label:d?(chg?'⚠ ':'✓ ')+this.clock(d.t):(st8==='missed'?'missed ':'')+this.clock(s.due),open:isCur?{kind:'nc',k:s.k}:{kind:'dec',idx:i},
+            tipTitle:'RN neuro check · due '+this.clock(s.due)+(s.final?' (6-h mark)':''),
+            tipLines:[[d?('Done '+this.clock(d.t)+' · '+(chg?'change reported':'no change')):({over:'Overdue',missed:'Missed — not logged',soon:'Due soon',upcoming:'Upcoming'}[st8]||''),!d&&st8==='upcoming',chg||st8==='over'||st8==='missed'],[this.ageTxt(s.due),true]].concat(isCur?[[d?'Tap to change or undo':'Tap to log it',true]]:[['Earlier not-cooling decision',true]])}); }); });
+      if(nP.length||nc) mkTrack({id:'trN',label:'Neuro checks',sub:'RN · q1h to '+coolHrs+' h · not cooling',lo:0,hi:2,pts:nP,line:false,h:40,xband:nc?[minOf(nc.dec.t),minOf(nc.end)]:null,empty:nc&&!nc.n?'Decided after the '+coolHrs+'-h mark — no hourly checks':''}); }
 
     // --- deadline pins under the axis, grouped by minute ---
     const groups={}; allItems.forEach(p=>{ const it=p[0]; if(!it.deadlineMin||it.optional||p[1].after) return; if(st.dismissed&&st.dismissed['dl_'+it.id]&&!ck[it.id]) return; (groups[it.deadlineMin]=groups[it.deadlineMin]||[]).push(p); });
@@ -885,10 +972,16 @@ class Component extends DCLogic {
 
     // --- the next task, pinned to "now" ---
     const pend=allItems.filter(p=>p[0].deadlineMin&&!p[0].optional&&!p[1].after&&!ck[p[0].id]&&!(st.dismissed&&st.dismissed['dl_'+p[0].id])).sort((a,b)=>a[0].deadlineMin-b[0].deadlineMin);
-    let nx=pend[0]||null; if(!nx){ const cr=allItems.filter(p=>p[0].critical&&!p[1].after&&!ck[p[0].id]); nx=cr[0]||null; }
+    const notCooling=!!(nc||(decs.length&&decs[decs.length-1].d==='nocool')), coolOnly={s2os:1,s2c:1};
+    let nx=pend[0]||null; if(!nx){ const cr=allItems.filter(p=>p[0].critical&&!p[1].after&&!ck[p[0].id]&&!(notCooling&&coolOnly[p[0].id])); nx=cr[0]||null; }
     if(!gh&&st.nextSarnat&&now>=st.nextSarnat) nx={sarnat:true};
+    // a due hourly neuro check takes the Next bar (unless a Sarnat repeat came due earlier)
+    if(nc&&nc.cur&&!nc.closed&&!(nx&&nx.sarnat&&st.nextSarnat<nc.cur.due)) nx={neuro:nc.cur};
     let next={has:false};
-    if(nx&&nx.sarnat){ next={has:true,label:'Repeat the modified Sarnat evaluation',sub:'due '+this.mmss(now-st.nextSarnat)+' ago',tone:'over',act:'Score now',onAct:(ev)=>self.openEd({kind:'sar',isNew:true},ev),then:''}; }
+    if(nx&&nx.neuro){ const s=nx.neuro, over=s.state==='over', ms=Math.abs(s.due-now), fm=ms<120000?this.mmss(ms):Math.floor(ms/60000)+' min';
+      next={has:true,label:'RN neuro check · '+this.clock(s.due)+(s.final?' (6-h mark)':''),sub:(over?'overdue by '+fm:fm+' left')+' · not cooling · '+(s.k+1)+' of '+nc.n,tone:over?'over':'soon',
+        act:'✓ Done now',onAct:()=>self.ncLog(s.k,self.nowMs(),'ok'),onGo:()=>self.goTo('nc'),then:nc.slots.filter(x=>x.k>s.k&&!x.done).slice(0,2).map(x=>this.clock(x.due)).join(' · ')}; }
+    else if(nx&&nx.sarnat){ next={has:true,label:'Repeat the modified Sarnat evaluation',sub:'due '+this.mmss(now-st.nextSarnat)+' ago',tone:'over',act:'Score now',onAct:(ev)=>self.openEd({kind:'sar',isNew:true},ev),then:''}; }
     else if(nx){ const it=nx[0], due=it.deadlineMin?birth+it.deadlineMin*60000:null, rem=due?due-now:null, over=rem!=null&&rem<0;
       const fm=(ms)=>{ ms=Math.abs(ms); return ms<120000?this.mmss(ms):Math.floor(ms/60000)+' min'; };
       next={has:true,label:it.timerLabel||it.label,sub:due?(over?'overdue by '+fm(rem):fm(rem)+' left'):'time-critical · '+nx[1].title,tone:over?'over':(rem!=null&&rem<5*60000?'soon':'ok'),
@@ -907,7 +1000,7 @@ class Component extends DCLogic {
       tlNowLabelStyle:{position:'absolute',left:xNow+'%',top:'0',transform:xNow>88?'translateX(-100%)':(xNow<6?'none':'translateX(-50%)'),fontSize:'10.5px',fontWeight:800,letterSpacing:'.06em',textTransform:'uppercase',color:'#fff',background:'#2c2825',borderRadius:'5px',padding:'2px 6px',whiteSpace:'nowrap',zIndex:4},
       tlElapsedStyle:{position:'absolute',left:'0',top:'0',bottom:'0',width:xNow+'%',background:'repeating-linear-gradient(90deg,rgba(44,40,37,.035) 0 1px,transparent 1px 100%)',pointerEvents:'none'},
       tlTitle:gh?'Golden hour · minute by minute':'First hours', tlScale:gh?(T===60?'0–60 minutes of life':'0–'+T+' minutes of life'):'first hour expanded · cooling window '+coolHrs+' h',
-      tlDueSummary:allDue?doneDue+' of '+allDue+' deadlines met':'', tlAdds:gh?[{label:'+ Temp',k:'temp'},{label:'+ Glucose',k:'glu'}].map(a=>({label:a.label,onClick:(ev)=>self.quickAdd(a.k,ev)})):[{label:'+ Gas',k:'gas'},{label:'+ Sarnat',k:'sar'}].map(a=>({label:a.label,onClick:(ev)=>self.quickAdd(a.k,ev)})) };
+      tlDueSummary:allDue?doneDue+' of '+allDue+' deadlines met':'', tlAdds:gh?[{label:'+ Temp',k:'temp'},{label:'+ Glucose',k:'glu'}].map(a=>({label:a.label,onClick:(ev)=>self.quickAdd(a.k,ev)})):[{label:'+ Gas',k:'gas'},{label:'+ Sarnat',k:'sar'},{label:'+ Decision',k:'dec'}].concat(nc&&nc.n?[{label:'+ Neuro check',k:'nc'}]:[]).map(a=>({label:a.label,onClick:(ev)=>self.quickAdd(a.k,ev)})) };
   }
   // ===================== Golden Hour handoff summary: what's done (with minutes of life), the numbers, what remains =====================
   ghHandoff(SEC,now){
@@ -964,7 +1057,8 @@ class Component extends DCLogic {
     const bd=new Date(st.birth); const birthTimeStr=this.pad(bd.getHours())+':'+this.pad(bd.getMinutes());
     const coolDue=st.birth+coolHrs*3600000; const cr=coolDue-now;
     let coolClock, coolLabel, theme;
-    if(cr>=0){ coolClock=this.fmtUp(cr); coolLabel='Cooling window'; theme=cr>3600000?'sage':'amber'; }
+    const dec=ghMode?null:this.curDec(), nc=ghMode?null:this.ncModel(now);
+    if(cr>=0){ coolClock=this.fmtUp(cr); coolLabel=nc&&nc.n?'Neuro checks to '+coolHrs+' h':'Cooling window'; theme=cr>3600000?'sage':'amber'; }
     else { coolClock='+'+this.fmtUp(-cr); coolLabel='Window passed'; theme='clay'; }
     const themes={ sage:{background:'#e7efe9',borderColor:'#cfe0d4',color:'#3f6b52'}, amber:{background:'#f6ecd6',borderColor:'#ecdcb8',color:'#8a6620'}, clay:{background:'#f2e2da',borderColor:'#e6ccbf',color:'#9c5238'} };
     if(ghMode){ const gr=st.birth+3600000-now; masterClock=ageMinNow<120?Math.floor(ageMinNow)+' min':this.fmtUp(now-st.birth);
@@ -1062,6 +1156,12 @@ class Component extends DCLogic {
         text:'Repeat modified Sarnat evaluation (Sarnat card)', timeStyle:{fontSize:'11.5px',fontWeight:600,color:acc.t}, time:'Due '+this.mmss(over)+' ago',
         actLabel:'Snooze', actStyle:{flex:'0 0 auto',border:'1px solid '+acc.b,background:acc.bg,color:acc.t,borderRadius:'8px',padding:'5px 9px',fontSize:'11.5px',fontWeight:600,whiteSpace:'nowrap',cursor:'pointer'},
         onAct:()=>self.snoozeSarnat(), onDismiss:()=>self.clearSarnatReminder() });
+    }
+    // hourly RN neuro check (not cooling) — the one that is due now; × hides it on this device until the next one
+    const ncCur=nc&&!nc.closed?nc.cur:null, ncKey=ncCur?nc.dec.at+'_'+ncCur.k:'';
+    if(ncCur&&!(st.ncHide||{})[ncKey]){ const over=ncCur.state==='over';
+      reminders.push({ id:'nc_'+ncKey, _s:over?0:1, _t:ncCur.due, text:'RN neuro check — '+this.clock(ncCur.due)+(ncCur.final?' (6-h mark)':'')+' · '+(ncCur.k+1)+' of '+nc.n,
+        time:(over?'Overdue by ':'Due in ')+this.mmss(ncCur.due-now)+' · not cooling', actLabel:'✓ Done', onAct:()=>self.ncLog(ncCur.k,self.nowMs(),'ok'), onDismiss:()=>self.ncHideSlot(ncKey), onGo:()=>self.goTo('nc') });
     }
     reminders.sort((a,b)=> a._s-b._s || a._t-b._t);
 
@@ -1261,7 +1361,9 @@ class Component extends DCLogic {
       rowStyle:{display:'flex',alignItems:'center',gap:'10px',padding:'8px 8px 8px 12px',background:o.tone==='clay'?'#fbefe9':'#fdfbf7',border:'1px solid '+(o.tone==='clay'?'#e6ccbf':'#ece4d6'),borderLeft:'4px solid '+toneBar[o.tone],borderRadius:'10px',animation:o.tone==='clay'?'hiePulse 1.6s infinite':'none'},
       subStyle:{fontSize:'11.5px',fontWeight:600,color:o.tone==='clay'?'#9c5238':(o.tone==='amber'?'#8a6620':'#a59a8d')},
       actStyle:{flex:'0 0 auto',border:'1px solid #cfe0d4',background:'#e7efe9',color:'#3f6b52',borderRadius:'8px',padding:'6px 11px',fontSize:'12px',fontWeight:700,whiteSpace:'nowrap',cursor:'pointer'} });
-    reminders.forEach(r=>next.push(mkNext({ text:r.text, sub:r.time, tone:r._s===0?'clay':(r._s===1?'amber':'sage'), actLabel:r.actLabel, onAct:r.onAct, canDismiss:true, onDismiss:r.onDismiss })));
+    reminders.forEach(r=>next.push(mkNext({ text:r.text, sub:r.time, tone:r._s===0?'clay':(r._s===1?'amber':'sage'), actLabel:r.actLabel, onAct:r.onAct, canDismiss:true, onDismiss:r.onDismiss, hasGo:!!r.onGo, onGo:r.onGo||(()=>{}) })));
+    if(nc) nc.chg.forEach(s=>{ const key='ncchg_'+nc.dec.at+'_'+s.k; if(st.dismissed[key]) return;
+      next.unshift(mkNext({ text:'Neuro check '+this.clock(s.done.t)+': change reported', sub:'Tell the neonatologist · repeat the modified Sarnat · '+(now<nc.end?'cooling can still start before '+coolHrs+' h':'past '+coolHrs+' h — team discretion'), tone:'clay', actLabel:'Score now', onAct:(ev)=>self.openEd({kind:'sar',isNew:true},ev), canDismiss:true, onDismiss:()=>self.dismiss(key) })); });
     const gap=(text,sub,target)=>next.push(mkNext({ text, sub, tone:'amber', actLabel:'Go →', onAct:()=>self.goTo(target) }));
     if(ghMode){ SEC.forEach(sec=>sec.items.forEach(it=>{ const v=(st.vals||{})[it.id]; if(!(it.low&&v&&v.v!=null&&v.v<it.low.below)) return; const key='low_'+it.id+'_'+v.at; if(st.dismissed[key]) return;
         next.unshift(mkNext({ text:it.low.text, sub:(it.ev||it.label)+' · '+this.valText(it,v.v), tone:'clay', actLabel:'Got it', onAct:()=>self.dismiss(key), canDismiss:false })); }));
@@ -1273,12 +1375,63 @@ class Component extends DCLogic {
       if(!physioMet&&(physioClass==='B'||physioClass==='C')) gap((nPeri&&!nSig)?'Part D: event ✓ — still needs significant resuscitation':((!nPeri&&nSig)?'Part D: resuscitation ✓ — still needs a perinatal event':'Complete Part D — perinatal event + resuscitation'),(nPeri&&!nSig)?'Apgar ≤ 5 at 10 min or PPV at 10 min · Card 2':'Card 2 · Step 2','s2');
       if(!neuro) gap(sAns?('Finish the modified Sarnat evaluation ('+sAns+' / '+sd.length+')'):'Do the modified Sarnat evaluation','Sarnat card · top of page · logs with time performed','sarnat');
     }
+    // once the screen has an answer, ask the team to log its decision (it goes on the timeline)
+    if(!ghMode&&!dec&&vKey!=='neutral') next.push(mkNext({ text:'Log the team’s cooling decision', sub:'Cooling candidate or not cooling · goes on the timeline · not cooling starts hourly RN neuro checks', tone:'amber', actLabel:'Log →',
+      onAct:(ev)=>self.openEd({kind:'dec',isNew:true,d:gateBad?'nocool':(vKey==='go'?'cool':'')},ev), hasGo:true, onGo:()=>self.goTo('verdict') }));
     const remIds={}; SEC.forEach(sec=>sec.items.forEach(it=>{ if(it.deadlineMin&&!ck[it.id]&&!st.dismissed['dl_'+it.id]) remIds[it.id]=1; }));
-    const skipIfNot={s2os:1,s2c:1};
-    const crit=[]; SEC.forEach(sec=>{ if(sec.after) return; sec.items.forEach(it=>{ if(it.critical&&!ck[it.id]&&!remIds[it.id]&&!(gateBad&&!ghMode&&skipIfNot[it.id])) crit.push([it,sec]); }); });
+    const skipIfNot={s2os:1,s2c:1}, notCooling=!!(dec&&dec.d==='nocool');
+    const crit=[]; SEC.forEach(sec=>{ if(sec.after) return; sec.items.forEach(it=>{ if(it.critical&&!ck[it.id]&&!remIds[it.id]&&!((gateBad||notCooling)&&!ghMode&&skipIfNot[it.id])) crit.push([it,sec]); }); });
     crit.slice(0,3).forEach(p=>{ const it=p[0], sec=p[1], ent=it.cap&&it.cap!=='time'; next.push(mkNext({ text:it.label, sub:'Card '+sec.n+' · '+sec.title+' · '+sec.window, tone:'ink', actLabel:ent?'Enter →':'✓ Done', onAct:ent?((ev)=>self.openEd({kind:'val',id:it.id},ev)):(()=>self.toggleItem(it,sec)), hasGo:true, onGo:()=>self.goTo(sec.id) })); });
     const nextShown=next.slice(0,6), nextMore=Math.max(0,next.length-6)+Math.max(0,crit.length-3);
     const goStyle={flex:'0 0 auto',border:'none',background:'transparent',color:'#5f8d75',fontSize:'12px',fontWeight:700,cursor:'pointer',padding:'4px 2px'};
+
+    // ===================== Team cooling decision (verdict card) · hourly neuro-check to-dos · pop-up =====================
+    const onGo=vKey==='go', decL=this.decList();
+    const decBoxStyle={marginTop:'8px',paddingTop:'9px',borderTop:'1px solid '+(onGo?'rgba(255,255,255,.28)':'rgba(44,40,37,.12)'),display:'flex',flexDirection:'column',gap:'6px'};
+    const decKickerStyle={fontSize:'10px',fontWeight:800,letterSpacing:'.1em',textTransform:'uppercase',color:onGo?'#d5f1f5':'#8a7f70'};
+    const decBtnBase={borderRadius:'9px',padding:'7px 13px',fontSize:'13px',fontWeight:700,cursor:'pointer',whiteSpace:'nowrap'};
+    const decBtns=[['cool','Cooling candidate','#138a9c'],['nocool','Not cooling','#8a6620']].map(p=>({label:p[1],onClick:(ev)=>self.openEd({kind:'dec',isNew:true,d:p[0]},ev),
+      style:Object.assign({},decBtnBase,onGo?{border:'1px solid #fff',background:p[0]==='cool'?'#fff':'transparent',color:p[0]==='cool'?'#138a9c':'#fff'}:{border:'1px solid '+p[2],background:'#fff',color:p[2]})}));
+    const decHintStyle={fontSize:'11.5px',fontWeight:600,lineHeight:1.35,color:onGo?'#d5f1f5':'#8a7f70'};
+    let decPill='', decWhen='', decNcLine='';
+    if(dec){ decPill=(dec.d==='cool'?'✓ ':'')+this.decName(dec.d); decWhen='logged for '+this.clock(dec.t)+' · '+this.ageTxt(dec.t)+(decL.length>1?' · '+decL.length+' entries on the timeline':'');
+      if(nc) decNcLine=nc.n?('RN neuro checks every hour to '+coolHrs+' h: '+nc.doneN+' of '+nc.n+' done'+(nc.missedN?' · '+nc.missedN+' missed':'')+(nc.cur?' · '+(nc.cur.state==='over'?'overdue since ':'due ')+this.clock(nc.cur.due):(nc.next?' · next '+this.clock(nc.next.due):''))):'Logged after the '+coolHrs+'-hour mark — no hourly checks scheduled; continue routine neuro monitoring.';
+      else decNcLine='Continue the cooling pathway — target 33.5 °C within '+coolHrs+' h.'; }
+    const decPillStyle={fontSize:'13px',fontWeight:800,borderRadius:'999px',padding:'4px 11px',whiteSpace:'nowrap',...(dec&&dec.d==='cool'?(onGo?{background:'#fff',color:'#138a9c'}:{background:'#138a9c',color:'#fff'}):(onGo?{background:'rgba(255,255,255,.18)',color:'#fff'}:{background:'#8a6620',color:'#fff'}))};
+    const decWhenStyle={fontSize:'12px',fontWeight:600,color:onGo?'#d5f1f5':'#6f665c',fontVariantNumeric:'tabular-nums'};
+    const decChangeStyle={border:'1px solid '+(onGo?'rgba(255,255,255,.6)':'#d8cdbb'),background:'transparent',color:onGo?'#fff':'#4a443d',borderRadius:'8px',padding:'5px 10px',fontSize:'12px',fontWeight:700,cursor:'pointer',whiteSpace:'nowrap'};
+
+    // the to-do list: one row per hourly check
+    const ncRows=nc?nc.slots.map(s=>{ const d=s.done, chg=!!(d&&d.res==='chg'), live=s.state==='soon'||s.state==='over';
+      const tone=d?(chg?'clay':'sage'):(s.state==='over'||s.state==='missed'?'clay':(s.state==='soon'?'amber':'ink')); const C={sage:['#3f6b52','#e7efe9','#cfe0d4'],clay:['#9c5238','#fbefe9','#e6ccbf'],amber:['#8a6620','#fbf3e2','#ecdcb8'],ink:['#8a7f70','#fdfbf7','#ece4d6']}[tone];
+      const left=s.due-now, fm=(ms)=>{ ms=Math.abs(ms); return ms<120000?this.mmss(ms):(ms<3600000?Math.floor(ms/60000)+' min':Math.floor(ms/3600000)+' h '+Math.floor(ms%3600000/60000)+' min'); };
+      const sub=d?('Done '+this.clock(d.t)+' · '+(chg?'change reported':'no change')):({soon:'due in '+fm(left),over:'overdue by '+fm(left),missed:'missed — not logged',upcoming:'in '+fm(left)}[s.state]);
+      const am=Math.round((s.due-st.birth)/60000);
+      return { label:this.clock(s.due)+' · '+Math.floor(am/60)+'h '+this.pad(am%60)+'m'+(s.final?' · 6-h mark':''), sub, glyph:d?(chg?'!':'✓'):'',
+        rowStyle:{display:'flex',alignItems:'center',gap:'10px',padding:'7px 8px 7px 10px',background:C[1],border:'1px solid '+C[2],borderLeft:'4px solid '+C[0],borderRadius:'10px',animation:s.state==='over'?'hiePulse 1.6s infinite':'none'},
+        subStyle:{fontSize:'11.5px',fontWeight:700,color:C[0],fontVariantNumeric:'tabular-nums'},
+        boxStyle:{flex:'0 0 auto',width:'24px',height:'24px',borderRadius:'7px',border:d?'2px solid '+C[0]:'2px solid '+(live?C[0]:'#d3c8b6'),background:d?C[0]:'#fff',color:'#fff',fontSize:'13px',fontWeight:800,display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',padding:0},
+        onBox:(ev)=>{ if(!d&&live) self.ncLog(s.k,self.nowMs(),'ok'); else self.openEd({kind:'nc',k:s.k},ev); },
+        editLabel:d?'Edit':(live?'Change…':'Log…'), onEdit:(ev)=>self.openEd({kind:'nc',k:s.k,res:live&&!d?'chg':undefined},ev),
+        editStyle:{flex:'0 0 auto',border:'1px solid #e0d6c5',background:'#fff',color:'#4a443d',borderRadius:'8px',padding:'5px 9px',fontSize:'12px',fontWeight:700,cursor:'pointer',whiteSpace:'nowrap'} }; }):[];
+    const ncCardStyle={background:'#fdfbf7',border:'1px solid #ecdcb8',borderTop:'3px solid #8a6620',borderRadius:'14px',padding:'12px 14px',scrollMarginTop:'170px'};
+    const ncCount=nc?(nc.doneN+' of '+nc.n+' done'+(nc.missedN?' · '+nc.missedN+' missed':'')):'';
+    const ncCountStyle={fontSize:'12px',fontWeight:800,color:nc&&nc.missedN?'#9c5238':(nc&&nc.n&&nc.doneN===nc.n?'#3f6b52':'#8a6620'),background:nc&&nc.missedN?'#fbefe9':(nc&&nc.n&&nc.doneN===nc.n?'#e7efe9':'#f6ecd6'),borderRadius:'999px',padding:'3px 10px',whiteSpace:'nowrap'};
+
+    // pop-up: a due check (until logged or hidden on this device), else the new "not cooling" plan until acknowledged on this device
+    let toast=null; const TB={border:'none',borderRadius:'9px',padding:'8px 13px',fontSize:'13px',fontWeight:700,cursor:'pointer',whiteSpace:'nowrap'};
+    if(ncCur&&!(st.ncHide||{})[ncKey]){ const over=ncCur.state==='over';
+      toast={tone:over?'over':'soon',kicker:(over?'Overdue':'Due '+(ncCur.due>now?'in '+this.mmss(ncCur.due-now):'now'))+' · RN neuro check '+(ncCur.k+1)+' of '+nc.n,
+        title:'Neuro check due '+this.clock(ncCur.due)+(ncCur.final?' (6-h mark)':'')+(over?' · overdue by '+this.mmss(now-ncCur.due):''), text:'Not cooling · '+this.NC_TODO+'. Any change → tell the neonatologist.',
+        btns:[{label:'✓ Done · no change',onClick:()=>self.ncLog(ncCur.k,self.nowMs(),'ok'),style:{...TB,background:'#5f8d75',color:'#fff'}},{label:'Change…',onClick:(ev)=>self.openEd({kind:'nc',k:ncCur.k,res:'chg'},ev),style:{...TB,background:'transparent',color:'#fdfbf7',border:'1px solid rgba(253,251,247,.45)'}}],
+        onHide:()=>self.ncHideSlot(ncKey)}; }
+    else if(dec&&dec.d==='nocool'&&!(st.ncAck||{})[dec.at]&&!(nc&&nc.closed)){
+      toast={tone:'info',kicker:'Not cooling · logged for '+this.clock(dec.t),title:nc&&nc.n?'RN neuro checks every hour until '+coolHrs+' h of life':'No hourly checks — decided after the '+coolHrs+'-hour mark',
+        text:nc&&nc.n?nc.slots.map(s=>this.clock(s.due)).join(' · ')+' — each pops up here when due; anyone on the team can log it.':'Continue routine neuro monitoring.',
+        btns:[{label:'Got it',onClick:()=>self.ackNc(dec.at),style:{...TB,background:'#fdfbf7',color:'#2c2825'}}].concat(nc&&nc.n?[{label:'See the checks',onClick:()=>{ self.ackNc(dec.at); self.goTo('nc'); },style:{...TB,background:'transparent',color:'#fdfbf7',border:'1px solid rgba(253,251,247,.45)'}}]:[]),
+        onHide:()=>self.ackNc(dec.at)}; }
+    const TA={over:'#d9825f',soon:'#e0b04f',info:'#7fc6d1'}[toast?toast.tone:'info'];
+    const toastStyle=toast?{position:'fixed',right:'16px',bottom:'16px',zIndex:85,width:'min(400px,calc(100vw - 24px))',background:'#2c2825',color:'#fdfbf7',borderRadius:'14px',borderLeft:'5px solid '+TA,padding:'12px 12px 12px 14px',boxShadow:'0 18px 44px -14px rgba(44,40,37,.55)',display:'flex',flexDirection:'column',gap:'10px',animation:toast.tone==='over'?'hiePulse 1.6s infinite':'hieToastIn .25s ease-out'}:{};
 
     // timeline (first hour expanded so early deadlines are readable)
     const ageH=Math.max(0,(now-st.birth)/3600000);
@@ -1348,6 +1501,10 @@ class Component extends DCLogic {
       L.push('');
       L.push('COOLING DECISION: '+vTitle.toUpperCase());
       if(vDetail) L.push(vDetail);
+      if(decL.length) decL.forEach((e,i)=>L.push((i===decL.length-1?'TEAM DECISION (logged): ':'  earlier entry: ')+this.decName(e.d).toUpperCase()+' — '+this.clock(e.t)+' ('+this.hol(e.t)+' of life)'));
+      else L.push('TEAM DECISION: not logged yet');
+      if(nc){ L.push('HOURLY RN NEURO CHECKS (not cooling, until '+coolHrs+' h): '+(nc.n?nc.doneN+' of '+nc.n+' done'+(nc.missedN?' · '+nc.missedN+' missed':''):'none scheduled — decided after '+coolHrs+' h'));
+        nc.slots.forEach(s=>L.push('  '+(s.done?'✓':'☐')+' due '+this.clock(s.due)+' ('+this.hol(s.due)+')'+(s.done?' — done '+this.clock(s.done.t)+(s.done.res==='chg'?' · CHANGE REPORTED':' · no change'):({missed:' — missed',over:' — overdue',soon:' — due now',upcoming:''}[s.state])))); }
       L.push('• Entry: GA '+(gaEntered?gaWn+'+'+gaDn+' wk'+(gaIneligible?' (below 35 wk)':(gaDiscuss?' (35 wk — discuss)':' ✓')):'—')+' · BW '+(bwEntered?bwNum.toFixed(2)+' kg'+(bwIneligible?' (below 1.8 kg)':' ✓'):'—')+' · age at summary '+ahh+'h '+this.pad(amm)+'m'+(ageOk?' (within 6 h)':' (past 6 h)'));
       L.push('• Physiologic: '+physioWhy+(haveGas?' — '+gasStr:''));
       const pe=Object.keys(periSel).filter(k=>periSel[k]), sr=Object.keys(sigSel).filter(k=>sigSel[k]);
@@ -1374,7 +1531,7 @@ class Component extends DCLogic {
       SEC.forEach(sec=>{ const done=sec.items.filter(it=>typeof ck[it.id]==='number'); if(!done.length) return; L.push(sec.title+':'); done.forEach(it=>L.push('  ✓ '+this.clock(ck[it.id])+'  '+it.label)); });
       L.push('');
       L.push('OUTSTANDING TIME-CRITICAL ITEMS');
-      const out=[]; SEC.forEach(sec=>sec.items.forEach(it=>{ if(it.critical&&!ck[it.id]) out.push('  ☐ '+it.label); }));
+      const out=[]; SEC.forEach(sec=>sec.items.forEach(it=>{ if(it.critical&&!ck[it.id]&&!(notCooling&&skipIfNot[it.id])) out.push('  ☐ '+it.label); }));
       L.push(out.length?out.join('\n'):'None');
       const cuA=[], cuR=[]; SEC.forEach(sec=>{ sec.items.forEach(it=>{ if(it.added) cuA.push('  '+(ck[it.id]?'✓':'☐')+' '+it.label+' ('+sec.title+')'); }); (sec.hidden||[]).forEach(h=>cuR.push('  – '+h.label)); });
       if(cuA.length||cuR.length){ L.push(''); L.push('LIST CHANGES FOR THIS BABY'); if(cuA.length){ L.push('Added to-dos:'); cuA.forEach(x=>L.push(x)); } if(cuR.length){ L.push('Standard items removed from this list:'); cuR.forEach(x=>L.push(x)); } }
@@ -1536,7 +1693,8 @@ class Component extends DCLogic {
 
     // ===================== Patients: list, centers =====================
     this._summary=ghMode?{path:'gh',verdict:vTitle,key:vKey,worst:stats[0]&&stats[0].value!=='—'?'Temp '+stats[0].value:'',sarnat:null,trend:'',extra:doneTotalPre+'/'+reqTotalPre+' tasks'}
-      :{verdict:vTitle,key:vKey,worst:haveGas?('pH '+worstPhStr+' · BE '+worstBeStr):'',sarnat:latestExam?latestExam.score:null,trend:trend||''};
+      :{verdict:dec?this.decName(dec.d)+' · team decision':vTitle,key:dec?(dec.d==='cool'?'go':'neutral'):vKey,worst:haveGas?('pH '+worstPhStr+' · BE '+worstBeStr):'',sarnat:latestExam?latestExam.score:null,trend:trend||'',
+        extra:nc&&nc.n?'Neuro checks '+nc.doneN+'/'+nc.n:''};
     const CEN=this.centerIds();
     const cOn={border:'2px solid #fdfbf7',background:'#fdfbf7',color:'#3f6b52',borderRadius:'10px',padding:'9px 0',fontSize:'15px',fontWeight:800,cursor:'pointer',minWidth:'64px'};
     const cOff={border:'2px solid rgba(255,255,255,.45)',background:'transparent',color:'#ffffff',borderRadius:'10px',padding:'9px 0',fontSize:'15px',fontWeight:700,cursor:'pointer',minWidth:'64px'};
@@ -1642,6 +1800,12 @@ class Component extends DCLogic {
       hasVerdictEvent:!!verdictEvent, verdictEvent, verdictEventStyle:{alignSelf:'flex-start',marginTop:'4px',fontSize:'13px',fontWeight:700,lineHeight:1.35,color:vKey==='go'?'#ffffff':'#2c2825',background:vKey==='go'?'rgba(255,255,255,.16)':'rgba(255,255,255,.7)',border:'1px solid '+(vKey==='go'?'rgba(255,255,255,.3)':'#e0d6c5'),borderRadius:'9px',padding:'6px 10px'},
       verdictStyle, verdictKickerStyle, verdictTitleStyle, verdictDetailStyle, verdictTitle:vTitle, verdictDetail:vDetail, verdictSteps,
       stats, nextShown, hasNext:nextShown.length>0, nextMore, hasNextMore:nextMore>0, nextMoreText:'+ '+nextMore+' more in the cards below', goStyle,
+      decShow:!ghMode, decNone:!dec, decHas:!!dec, decBtns, decBoxStyle, decKickerStyle, decHintStyle, decHint:'Logs to the timeline · not cooling starts hourly RN neuro checks until '+coolHrs+' h of life',
+      decPill, decPillStyle, decWhen, decWhenStyle, decNcLine, hasDecNcLine:!!decNcLine, decChangeStyle, onDecChange:(ev)=>self.openEd({kind:'dec',isNew:true},ev),
+      ncShow:!!nc, ncRows, hasNcRows:ncRows.length>0, ncCardStyle, ncCount, ncCountStyle, ncSub:'Not cooling · every hour from the decision until '+coolHrs+' h of life · anyone on the team can log',
+      ncWhat:'Each check: '+this.NC_TODO+'. Any change → tell the neonatologist and repeat the modified Sarnat.', ncNone:!!(nc&&!nc.n), ncNoneText:'The decision was logged after the '+coolHrs+'-hour mark, so no hourly checks are scheduled — continue routine neuro monitoring.',
+      toastShow:!!toast, toastStyle, toastKicker:toast?toast.kicker:'', toastKickerStyle:{fontSize:'10.5px',fontWeight:800,letterSpacing:'.09em',textTransform:'uppercase',color:TA},
+      toastTitle:toast?toast.title:'', toastText:toast?toast.text:'', toastBtns:toast?toast.btns:[], onToastHide:toast?toast.onHide:(()=>{}),
       tl, tlLaneH, tlDueBoxStyle:{position:'relative',margin:'6px 6px 0',height:(Math.max(1,dLanes.length)*26)+'px'}, tlWindowStyle, tlAfterStyle, tlElapsedStyle, tlNowStyle, tlNowLabelStyle, tlBoxStyle, tlNowLabel, tlEventsH:{position:'relative'},
       tlLegendCool:'Cooling window '+coolHrs+' h', tlScaleNote:T>coolHrs?'first hour expanded':'first hour expanded',
       onOpenFeedback:()=>self.openFeedback(), onCloseFeedback:()=>self.closeFeedback(), fbOpen:!!st.fbOpen,

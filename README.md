@@ -1,5 +1,27 @@
 # HIE-NeuroSafe · Golden Hour (formerly HACTT, HIE Acute Care Task Tool)
 
+## What's new in demo-v6 (Dec 2026) — team cooling decision + hourly neuro checks
+
+- **Log the team's decision.** The *Cooling decision · live* card now has a **Team decision** row: *Cooling candidate* or
+  *Not cooling* (also *+ Decision* on the timeline, and a Do-next prompt once the screen has an answer). It opens the
+  tap-to-edit box with the time (defaults to now). Each decision is an entry on the timeline; *Change decision* adds a new
+  entry and keeps the earlier one, and tapping an entry fixes its time or choice or removes it. Any signed-in team member
+  can log it.
+- **Not cooling → hourly RN neuro checks until 6 h of life.** Checks fall due every hour from the decision while ≤ 6 h;
+  if that series ends 30 min or more before the 6-h mark, a last check at 6 h is added. They appear as:
+  a *Hourly neuro checks · RN* to-do card (one row per check), a *Neuro checks* track on the timeline (hollow = due,
+  filled = done, red = change reported), the **Next** bar, **Do next**, and a **pop-up** (bottom-right) from 10 minutes
+  before each check until it is logged. *✓ Done · no change* logs it in one tap; *Change…* records a change, which puts
+  "tell the neonatologist · repeat the modified Sarnat" at the top of Do next. A check not logged before the next one
+  comes up shows as missed. The pop-up's × hides it on that device until the next check. Logging the decision shows
+  each device the planned check times once.
+- When the team logs *not cooling*, the cooling-only tasks (cooling order set, passive cooling) drop out of Do next, the
+  Next bar and the handoff's outstanding list. The handoff lists the decision(s) and every check; the patient list
+  shows the team decision; the admin CSV gains `team_decision` and `neuro_checks` (hours of life).
+- Data: `coolDecs: [{ d: 'cool' | 'nocool', t, at, checks: { slot: { t, res: 'ok' | 'chg' } } }]` on the record. Older
+  records open unchanged. Device-only pop-up state is in localStorage `hactt_nc_v1`.
+- Fix: validation messages in the tap-to-edit box (gas, Sarnat, times) now show — they were being cleared as they were set.
+
 ## What's new in demo-v5 (Dec 2026) — Golden Hour joins the app
 
 - **One app, two pathways.** On the admit screen, GA and birth weight pick the pathway: under 35 weeks → **Golden Hour**;
