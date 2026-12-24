@@ -22,7 +22,7 @@ for (const f of fs.readdirSync(FN).filter((x) => x.endsWith('.mjs'))) {
   const p = mod.config && mod.config.path;
   if (!p) continue;
   const names = [];
-  const re = new RegExp('^' + p.replace(/:[A-Za-z]+/g, (m) => { names.push(m.slice(1)); return '([^/]+)'; }) + '/?$');
+  const re = new RegExp('^' + p.replace(/:[A-Za-z]+/g, (m) => { names.push(m.slice(1)); return '([^/]+)'; }).replace(/\/\*$/, '(?:/.*)?') + '/?$');
   routes.push({ re, names, handler: mod.default });
 }
 

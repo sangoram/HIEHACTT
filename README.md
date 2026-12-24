@@ -1,5 +1,30 @@
 # HIE-NeuroSafe · Golden Hour (formerly HACTT, HIE Acute Care Task Tool)
 
+# NEST · SMART on FHIR (read-only), Dec 2026
+
+NEST (GoldenHour NEST + NeuroNEST) can now open from an EHR as a **read-only SMART on FHIR app** and fill the admit
+screen from the chart. Manual entry stays exactly as before for anything the record doesn't have.
+
+- **Launch URL:** `/smart/launch.html` (EHR launch with `iss` + `launch`). **Redirect URI:** `/smart/ready.html`.
+  With no parameters, `/smart/launch.html` shows the demo page: synthetic newborns, SMART Health IT launcher steps, and an
+  Epic sandbox button.
+- **Scopes (read-only):** `launch openid fhirUser patient/Patient.read patient/Observation.read`
+  (SMART v2 equivalents: `patient/Patient.r patient/Observation.rs`). NEST never writes to the EHR.
+- **Fills:** time of birth (Patient.birthDate + `patient-birthTime` extension), birth weight (8339-4, body weight
+  29463-7 in the first day as fallback), gestational age (76516-4, 18185-9, 11884-4, 49051-6), Apgars (9272-6, 9274-2,
+  9271-8, with components if present), cord gases (arterial 28646-8 / 28644-3 / 28638-5 / 30317-2; venous 28647-6 /
+  28645-0 / 28639-3 / 28637-7), baby gases (arterial, venous, capillary and unspecified pH, pCO₂, base excess / deficit),
+  and glucose (2339-0, 41653-7, 32016-8, 2345-7). The full list is in `public/smart/nest-fhir.js`.
+- **Safety:** only results from the first 72 h of life are used; values in unknown units or outside NEST's entry ranges
+  are skipped and listed; each field shows *From the EHR* or *Enter by hand*, and anything typed wins.
+- **Where the data goes:** nowhere new. In SMART mode the record lives in the browser tab (sessionStorage) and is not
+  sent to the NEST server or Netlify Blobs; no name, MRN or FHIR id is kept.
+- **Synthetic test patients:** `netlify/functions/fhir.mjs` serves three made-up newborns at `/fhir/r4` (read-only,
+  times relative to now). `/smart/launch.html?demo=nest-hie-1`, `nest-gh-1`, `nest-partial-1`.
+- **Epic:** register at fhir.epic.com, then put the non-production client ID in `public/smart/config.js` (or add
+  `?client_id=…` to the launch URL while testing).
+
+
 ## What's new in demo-v5 (Dec 2026) — Golden Hour joins the app
 
 - **One app, two pathways.** On the admit screen, GA and birth weight pick the pathway: under 35 weeks → **Golden Hour**;

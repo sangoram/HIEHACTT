@@ -486,7 +486,7 @@ input{outline:none}
       <div style="font-size:12px;color:#9a8f81;letter-spacing:.02em">Cooling screen for term babies · golden hour for preterm admissions</div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">
         <span style="{{ whoStyle }}">{{ whoLabel }}</span>
-        <a href="/site.html" style="font-size:12.5px;font-weight:700;color:#5f8d75">{{ siteListLabel }}</a>
+        <sc-if value="{{ notSmart }}"><a href="/site.html" style="font-size:12.5px;font-weight:700;color:#5f8d75">{{ siteListLabel }}</a></sc-if>
         <sc-if value="{{ isAdmin }}"><a href="/admin.html" style="font-size:12.5px;font-weight:700;color:#5f8d75">Admin console</a></sc-if>
         <button sc-camel-on-click="{{ onSignOut }}" style="border:none;background:transparent;color:#8a7f70;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;padding:0">Sign out</button>
       </div>
@@ -529,18 +529,38 @@ input{outline:none}
       </div>
     </sc-if>
     <sc-if value="{{ homeAdmit }}">
+    <sc-if value="{{ smartAdmit }}">
+      <div style="width:100%;max-width:560px;background:#f4f8fb;border:1px solid #cfdce8;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#2f5f86;background:#e3edf6;border-radius:999px;padding:3px 9px">SMART on FHIR</span><span style="font-size:15px;font-weight:800;color:#2c2825">{{ smartTitle }}</span></div>
+        <div style="font-size:12px;color:#5f7183;padding-bottom:4px">{{ smartSrc }}</div>
+        <sc-for list="{{ smartRows }}" as="r" hint-placeholder-count="7">
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid #e9eef3">
+            <div style="flex:0 0 120px;font-size:12.5px;font-weight:700;color:#2c2825">{{ r.label }}</div>
+            <div style="flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:13px;color:#2c2825;line-height:1.35">{{ r.text }}</span><span style="font-size:11px;color:#8a99a8">{{ r.from }}</span></div>
+            <span style="{{ r.markStyle }}">{{ r.mark }}</span>
+          </div>
+        </sc-for>
+        <sc-if value="{{ smartHasNotes }}"><sc-for list="{{ smartNotes }}" as="n" hint-placeholder-count="1"><div style="font-size:12px;color:#8a6620;background:#f6ecd6;border-radius:9px;padding:7px 10px;margin-top:6px;line-height:1.4">{{ n.t }}</div></sc-for></sc-if>
+        <div style="font-size:11.5px;color:#5f7183;padding-top:6px;line-height:1.4">Check each value, then change anything that’s wrong — what you type wins. Nothing is written back to the EHR.</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ notSmart }}">
     <button sc-camel-on-click="{{ onOpenList }}" style="width:100%;max-width:560px;border:1px solid #cfe0d4;background:#fdfbf7;color:#3f6b52;border-radius:14px;padding:12px 16px;font-size:14.5px;font-weight:700;cursor:pointer" style-hover="background:#eef3ee">{{ activeButtonLabel }} →</button>
+    </sc-if>
     <div sc-camel-on-click="{{ onAdmit }}" role="button" style="{{ admitCardStyle }}" style-hover="filter:brightness(.96)">
       <div style="font-family:'Source Serif 4',serif;font-size:44px;font-weight:600;letter-spacing:-.015em;line-height:1;text-align:center">Admit baby</div>
       <div sc-camel-on-click="{{ stop }}" style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);border-radius:20px;padding:16px;cursor:default">
         <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e6f0e9">Time of birth
           <input type="time" value="{{ admitTimeStr }}" sc-camel-on-change="{{ onAdmitTime }}" style="width:172px;font-family:inherit;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;color:#2c2825;background:#fdfbf7;border:none;border-radius:12px;padding:10px 12px;text-align:center">
+          <span style="font-size:10.5px;font-weight:700;letter-spacing:.02em;text-transform:none;color:#fff;opacity:.9;min-height:13px">{{ smartTagBirth }}</span>
         </label>
         <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e6f0e9">Birth weight (kg)
           <input type="text" inputmode="decimal" autocomplete="off" value="{{ admitBw }}" sc-camel-on-input="{{ onAdmitBw }}" placeholder="3.20" style="width:150px;font-family:inherit;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;color:#2c2825;background:#fdfbf7;border:none;border-radius:12px;padding:10px 12px;text-align:center">
+          <span style="font-size:10.5px;font-weight:700;letter-spacing:.02em;text-transform:none;color:#fff;opacity:.9;min-height:13px">{{ smartTagBw }}</span>
         </label>
         <label style="display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e6f0e9">Gestational age
           <input type="text" inputmode="text" autocomplete="off" value="{{ admitGa }}" sc-camel-on-input="{{ onAdmitGa }}" placeholder="39+2" style="width:150px;font-family:inherit;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;color:#2c2825;background:#fdfbf7;border:none;border-radius:12px;padding:10px 12px;text-align:center">
+          <span style="font-size:10.5px;font-weight:700;letter-spacing:.02em;text-transform:none;color:#fff;opacity:.9;min-height:13px">{{ smartTagGa }}</span>
         </label>
         <div id="hactt-centers" style="flex:1 1 100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px">
           <span style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e6f0e9">{{ admitCenterLabel }}</span>
@@ -851,6 +871,29 @@ input{outline:none}
     </div>
     </div>
   </header>
+  <sc-if value="{{ smartRecord }}">
+    <div style="max-width:1200px;margin:12px auto 0;padding:0 22px">
+      <div style="background:#f4f8fb;border:1px solid #cfdce8;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#2f5f86;background:#e3edf6;border-radius:999px;padding:3px 9px">SMART on FHIR</span>
+          <span style="font-size:13.5px;font-weight:800;color:#2c2825">{{ ehrTitle }}</span>
+          <span style="flex:1"></span>
+          <button sc-camel-on-click="{{ onToggleEhr }}" style="border:1px solid #cfdce8;background:#fff;color:#2f5f86;border-radius:9px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer">{{ ehrChev }}</button>
+        </div>
+        <div style="font-size:11.5px;color:#5f7183">{{ ehrSrc }}</div>
+        <sc-if value="{{ ehrOpen }}">
+          <sc-for list="{{ ehrRows }}" as="r" hint-placeholder-count="7">
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px solid #e9eef3">
+            <div style="flex:0 0 120px;font-size:12.5px;font-weight:700;color:#2c2825">{{ r.label }}</div>
+            <div style="flex:1 1 160px;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-size:13px;color:#2c2825;line-height:1.35">{{ r.text }}</span><span style="font-size:11px;color:#8a99a8">{{ r.from }}</span></div>
+            <span style="{{ r.markStyle }}">{{ r.mark }}</span>
+          </div>
+        </sc-for>
+          <sc-if value="{{ ehrHasGlu }}"><div style="font-size:12px;font-weight:700;color:#2c2825;padding-top:6px">Glucose results</div><sc-for list="{{ ehrGlu }}" as="g" hint-placeholder-count="2"><div style="font-size:12.5px;color:#4a443d">{{ g.t }}</div></sc-for></sc-if>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
   <sc-if value="{{ hasTip }}">
     <div style="{{ tipStyle }}">
       <div style="display:flex;align-items:center;gap:7px;font-weight:800;font-size:12.5px;margin-bottom:4px"><span style="{{ tipDotStyle }}"></span>{{ tipTitle }}</div>
