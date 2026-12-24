@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEST · Launch from the EHR</title>
+<link rel="stylesheet" href="smart.css">
+<script src="fhir-client.min.js"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <h1>NEST</h1>
+  <p class="sub">Neonatal Essential Synchronoptic Tracker · GoldenHour NEST and NeuroNEST</p>
+
+  <section id="busy" class="card" hidden>
+    <h2>Connecting to the EHR…</h2>
+    <p id="busyText">Asking the EHR for read-only access to this baby’s record.</p>
+  </section>
+
+  <section id="err" class="card warn" hidden>
+    <h2>Couldn’t start the EHR launch</h2>
+    <p id="errText"></p>
+    <p><a class="btn ghost" href="/?smart=manual">Open NEST without EHR data</a></p>
+  </section>
+
+  <div id="home" hidden>
+    <section class="card">
+      <h2>Demo with synthetic newborns</h2>
+      <p>These made-up test babies come from a small read-only FHIR server inside this demo. They have every field NEST fills, so you can see the whole mapping work.</p>
+      <div class="stack">
+        <a class="btn" href="?demo=nest-hie-1">Term baby, depressed at birth · NeuroNEST</a>
+        <a class="btn" href="?demo=nest-gh-1">Extremely preterm baby · GoldenHour NEST</a>
+        <a class="btn ghost" href="?demo=nest-partial-1">Baby with only some results charted · shows manual fallback</a>
+      </div>
+    </section>
+    <section class="card">
+      <h2>SMART Health IT sandbox</h2>
+      <p>Open <a href="https://launch.smarthealthit.org/" target="_blank" rel="noopener">launch.smarthealthit.org</a>, keep <b>Provider EHR Launch</b> and <b>R4</b>, pick any patient, and paste this launch URL:</p>
+      <p><code id="launchUrl"></code></p>
+      <p class="muted">The sandbox has no newborns, so expect few fields to fill. NEST says which ones and why, and everything else stays open for typing.</p>
+    </section>
+    <section class="card">
+      <h2>Epic sandbox</h2>
+      <p>Epic needs NEST registered at fhir.epic.com first. Once it has a non-production client ID (in <code>smart/config.js</code>, or added to this page’s address as <code>?client_id=…</code>), this button signs in to Epic’s public test system and asks for a test patient.</p>
+      <p><a class="btn ghost" id="epicBtn" href="#">Try the Epic sandbox</a></p>
+      <p id="epicNote" class="muted"></p>
+    </section>
+  </div>
+  <p class="foot">Read-only: NEST reads Patient and Observation and never writes to the EHR. Copyright © 2026 Ashvin Sangoram. All rights reserved.</p>
+</main>
+<script>
+(function () {
+  var C = window.NEST_SMART, q = new URLSearchParams(location.search);
+  var origin = location.origin, redirectUri = origin + '/smart/ready.html';
+  function show(id) { ['busy', 'err', 'home'].forEach(function (x) { document.getElementById(x).hidden = x !== id; }); }
+  function fail(msg) { document.getElementById('errText').textContent = msg; show('err'); }
+  function clientFor(iss) {
+    var override = q.get('client_id'); var c = C.clients.filter(function (x) { return x.match.test(iss || ''); })[0] || C.defaultClient;
+    return { label: c.label, clientId: override || c.clientId };
+  }
+  try { sessionStorage.removeItem('nest_smart_v1'); } catch (_) {}
+
+  var demo = q.get('demo'), iss = q.get('iss'), launch = q.get('launch');
+  if (demo) {
+    show('busy'); document.getElementById('busyText').textContent = 'Opening a synthetic test baby…';
+    FHIR.oauth2.authorize({ fhirServiceUrl: origin + '/fhir/r4', patientId: demo, clientId: 'nest-demo', redirectUri: redirectUri })
+      .catch(function (e) { fail(String(e && e.message || e)); });
+    return;
+  }
+  if (iss) {
+    if (iss === 'epic') iss = C.epicSandboxIss;
+    var c = clientFor(iss);
+    if (!c.clientId) { fail('NEST has no client ID for ' + c.label + ' yet. Register the app with that EHR, then add its client ID to smart/config.js or to this page’s address as ?client_id=…'); return; }
+    show('busy');
+    try { sessionStorage.setItem('nest_smart_label', c.label); } catch (_) {}
+    FHIR.oauth2.authorize({ iss: iss, launch: launch || undefined, clientId: c.clientId, scope: launch ? C.scope : C.standaloneScope, redirectUri: redirectUri })
+      .catch(function (e) { fail(String(e && e.message || e)); });
+    return;
+  }
+  show('home');
+  document.getElementById('launchUrl').textContent = origin + '/smart/launch.html';
+  var epic = clientFor(C.epicSandboxIss);
+  var eb = document.getElementById('epicBtn');
+  eb.href = '?iss=epic' + (q.get('client_id') ? '&client_id=' + encodeURIComponent(q.get('client_id')) : '');
+  document.getElementById('epicNote').textContent = epic.clientId ? 'Client ID is set.' : 'No Epic client ID is set yet, so this button explains what’s missing.';
+})();
+</script>
+</body></html>

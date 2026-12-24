@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEST · Reading the record</title>
+<link rel="stylesheet" href="smart.css">
+<script src="fhir-client.min.js"></script>
+<script src="config.js"></script>
+<script src="nest-fhir.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <h1>NEST</h1>
+  <section id="busy" class="card">
+    <h2>Reading the record…</h2>
+    <p id="step">Signing in to the EHR.</p>
+  </section>
+  <section id="err" class="card warn" hidden>
+    <h2>Couldn’t read the record</h2>
+    <p id="errText"></p>
+    <p><a class="btn ghost" href="/?smart=manual">Open NEST and enter everything by hand</a></p>
+  </section>
+</main>
+<script>
+(function () {
+  var C = window.NEST_SMART;
+  function step(t) { document.getElementById('step').textContent = t; }
+  function fail(msg) { document.getElementById('errText').textContent = msg; document.getElementById('busy').hidden = true; document.getElementById('err').hidden = false; }
+  function labelFor(url) { var c = C.clients.filter(function (x) { return x.match.test(url || ''); })[0]; return c ? c.label : 'EHR'; }
+  function obsOf(res) { return [].concat(res || []).reduce(function (a, b) { if (b && b.resourceType === 'Bundle') return a.concat((b.entry || []).map(function (e) { return e.resource; })); return a.concat(b); }, []).filter(function (r) { return r && r.resourceType === 'Observation'; }); }
+
+  FHIR.oauth2.ready().then(function (client) {
+    var pid = client.patient.id;
+    if (!pid) throw new Error('The EHR did not say which patient is open. Launch NEST from inside a patient’s chart.');
+    step('Reading the baby’s birth details.');
+    return client.patient.read().then(function (patient) {
+      step('Reading weights, gestational age, Apgars, gases and glucose.');
+      var codes = NESTFHIR.allCodes().map(function (c) { return 'http://loinc.org|' + c; }).join(',');
+      var byCode = client.request('Observation?patient=' + encodeURIComponent(pid) + '&code=' + encodeURIComponent(codes) + '&_count=200', { pageLimit: 5, flat: true });
+      return byCode.then(obsOf).catch(function () {
+        // Some EHRs (Epic among them) want a category on Observation searches; read by category and filter here.
+        step('Reading results by category.');
+        var cats = ['laboratory', 'vital-signs', 'survey', 'exam'];
+        return Promise.all(cats.map(function (cat) {
+          return client.request('Observation?patient=' + encodeURIComponent(pid) + '&category=' + cat + '&_count=200', { pageLimit: 5, flat: true }).then(obsOf).catch(function () { return []; });
+        })).then(function (lists) { var all = []; lists.forEach(function (l) { all = all.concat(l); }); var want = NESTFHIR.allCodes(); return all.filter(function (o) { return want.indexOf(NESTFHIR.loincOf(o)) >= 0; }); });
+      }).then(function (obs) {
+        var serverUrl = client.state.serverUrl || '';
+        var p = NESTFHIR.map(patient, obs, { now: Date.now() });
+        var lab = ''; try { lab = sessionStorage.getItem('nest_smart_label') || ''; } catch (_) {}
+        p.source = { label: lab || labelFor(serverUrl), host: (function () { try { return new URL(serverUrl).host; } catch (_) { return ''; } })(), synthetic: /\/fhir\/r4$/.test(serverUrl) && serverUrl.indexOf(location.origin) === 0, read: obs.length };
+        // Session only, and no name, MRN or FHIR id: NEST keeps values, not identities.
+        sessionStorage.setItem('nest_smart_v1', JSON.stringify(p));
+        location.replace('/?smart=1');
+      });
+    });
+  }).catch(function (e) {
+    fail((e && e.message) ? e.message : String(e));
+  });
+})();
+</script>
+</body></html>

@@ -28,9 +28,9 @@ class Component extends DCLogic {
   CENTERS = ['SLN','OAK','ROS','SF','SCL','WCR','LVL2','STAN'];
   centerIds(){ const s=this.state&&this.state.authStatus; return (s&&Array.isArray(s.centers)&&s.centers.length)?s.centers.map(c=>c.center):this.CENTERS; }
   centerName(c){ const s=this.state&&this.state.authStatus; const r=s&&Array.isArray(s.centers)?s.centers.find(x=>x.center===c):null; return r&&r.name?r.name:''; }
-  DOCKEYS = ['path','listId','vals','snaps','center','birth','checked','expanded','tray','dismissed','bw','sarnat','apgar','apgarDone','detail','sarnatLog','sarnatHol','nextSarnat','cordArt','cordVen','babyGases','gasTouched','perinatal','sigResus','dataOpen','order','ga','custom','listSnap'];
-  blank(){ return {path:'hie',listId:'hie',vals:{},snaps:{},center:'',birth:Date.now(),checked:{},expanded:{s1:true},tray:{},dismissed:{},bw:'',sarnat:{},apgar:{},apgarDone:false,detail:{},sarnatLog:[],sarnatHol:'',nextSarnat:0,cordArt:{},cordVen:{},babyGases:[],gasTouched:false,perinatal:{},sigResus:{},dataOpen:false,order:this.data.map(x=>x.id),ga:{w:'',d:''},custom:{},listSnap:null}; }
-  admitBlank(){ return {admitPath:'',ed:null,vd:{},vdErr:{},switchArm:false,fbOpen:false,resetOpen:false,admitCenter:this.myCenter(),admitErr:'',resetText:'',handoffOpen:false,admitTime:'',admitBw:'',admitGa:'',admitG:{cordArt:{},cordVen:{},baby:[]},agf:null,gf:null,hd:{},hdErr:{},admitSar:{},admitSarOpen:false,admitApgar:{},admitApgarOpen:false,editSec:null,addDraft:{},itemDraft:{},titleDraft:{},newCard:'',resetSec:null,delCard:null}; }
+  DOCKEYS = ['path','listId','vals','snaps','center','birth','checked','expanded','tray','dismissed','bw','sarnat','apgar','apgarDone','detail','sarnatLog','sarnatHol','nextSarnat','cordArt','cordVen','babyGases','gasTouched','perinatal','sigResus','dataOpen','order','ga','custom','listSnap','ehr'];
+  blank(){ return {path:'hie',listId:'hie',vals:{},snaps:{},center:'',birth:Date.now(),checked:{},expanded:{s1:true},tray:{},dismissed:{},bw:'',sarnat:{},apgar:{},apgarDone:false,detail:{},sarnatLog:[],sarnatHol:'',nextSarnat:0,cordArt:{},cordVen:{},babyGases:[],gasTouched:false,perinatal:{},sigResus:{},dataOpen:false,order:this.data.map(x=>x.id),ga:{w:'',d:''},custom:{},listSnap:null,ehr:null}; }
+  admitBlank(){ return {admitPath:'',ed:null,vd:{},vdErr:{},switchArm:false,fbOpen:false,resetOpen:false,admitCenter:this.myCenter(),admitErr:'',resetText:'',handoffOpen:false,admitTime:'',admitBirthMs:null,admitBw:'',admitGa:'',admitG:{cordArt:{},cordVen:{},baby:[]},agf:null,gf:null,hd:{},hdErr:{},admitSar:{},admitSarOpen:false,admitApgar:{},admitApgarOpen:false,editSec:null,addDraft:{},itemDraft:{},titleDraft:{},newCard:'',resetSec:null,delCard:null}; }
   fromDoc(d){ const b=this.blank(), o={}; this.DOCKEYS.forEach(k=>{ o[k]=(d&&d[k]!==undefined)?d[k]:b[k]; });
     o.cordArt=(o.cordArt&&o.cordArt.t)?o.cordArt:{}; o.cordVen=(o.cordVen&&o.cordVen.t)?o.cordVen:{};
     o.babyGases=(Array.isArray(o.babyGases)?o.babyGases:[]).filter(g=>g&&g.t);
@@ -40,7 +40,28 @@ class Component extends DCLogic {
     return o; }
   pickDoc(s){ const o={occupied:true}; this.DOCKEYS.forEach(k=>{ o[k]=s[k]; }); if(this._cuNew&&s.custom===this._cuFrom) o.custom=this._cuNew; o.summary=this._summary||null; return o; }
 
+  // ---- SMART on FHIR (read-only): opened from the EHR through /smart/launch.html ----
+  // The EHR values arrive in sessionStorage from /smart/ready.html. In this mode nothing goes to the NEST server:
+  // the record lives in this browser tab only, and the EHR is never written to.
+  smartLoad(){ let q=''; try{ q=new URLSearchParams(location.search).get('smart')||''; }catch(_){} if(!q) return null;
+    let p=null; if(q!=='manual'){ try{ p=JSON.parse(sessionStorage.getItem('nest_smart_v1')); }catch(_){} }
+    return p&&p.fields?p:{manual:true,fields:{},source:{label:'EHR'},gases:{cordArt:null,cordVen:null,baby:[]},glucose:[],apgar:{comps:{},tot:{}},notes:q==='manual'?[]:['The EHR data for this launch wasn’t found in this tab — enter everything by hand, or launch NEST from the EHR again.']}; }
+  smartPrefill(){ const p=this.smart; if(!p) return {};
+    const g=p.gases||{}, gas=(x)=>x?{ph:x.ph||'',pco2:x.pco2||'',bd:x.bd||'',bdPos:!!x.bdPos}:{};
+    const comps=(p.apgar&&p.apgar.comps)||{};
+    return { admitTime:p.birth?p.birth.hm:'', admitBirthMs:p.birth?p.birth.ms:null, admitBw:p.bwKg?String(p.bwKg):'', admitGa:p.ga?(p.ga.w+'+'+p.ga.d):'',
+      admitApgar:{...comps}, admitApgarOpen:Object.keys(comps).length>0,
+      admitG:{cordArt:gas(g.cordArt),cordVen:gas(g.cordVen),baby:(g.baby||[]).map(x=>({...gas(x),type:x.type||'art',time:x.time||''}))},
+      admitCenter:'EHR' }; }
+  smartEhr(){ const p=this.smart; if(!p) return null; const f={}; Object.keys(p.fields||{}).forEach(k=>{ f[k]={ok:!!p.fields[k].ok,text:String(p.fields[k].text||''),from:String(p.fields[k].from||'')}; });
+    return {label:(p.source&&p.source.label)||'EHR',synthetic:!!(p.source&&p.source.synthetic),manual:!!p.manual,fetchedAt:p.fetchedAt||Date.now(),fields:f,
+      glucose:(p.glucose||[]).map(x=>({v:x.v,at:x.at,kind:x.kind})),apgarTot:(p.apgar&&p.apgar.tot)||{},notes:(p.notes||[]).slice(0,6),filled:p.filledCount||0}; }
+
   loadState(){
+    this.smart=this.smartLoad();
+    if(this.smart){ let d=null; try{ d=JSON.parse(sessionStorage.getItem('nest_smart_doc')); }catch(_){} this.auth=null; this.pending=new Map(); this.editQ=[];
+      let rf=''; try{ rf=localStorage.getItem('hactt_role_v1')||''; }catch(e){}
+      return { now:Date.now(), sync:'ehr', authed:true, loginMode:'team', loginCenter:'', loginCode:'', loginErr:'', authStatus:null, admitted:!!d, listOpen:false, patients:[], listLoaded:true, roleF:rf, ...this.admitBlank(), ...this.smartPrefill(), ...(d?this.fromDoc(d):this.blank()) }; }
     let d=null; this.slot=null; this.auth=this.readAuth();
     try{ this.slot=localStorage.getItem('hactt_slot_v2')||null; }catch(e){}
     if(this.slot&&this.auth){ try{ d=JSON.parse(localStorage.getItem('hactt_doc_'+this.slot)); }catch(e){} if(d&&this.myCenter()&&d.center!==this.myCenter()) d=null; }
@@ -69,7 +90,7 @@ class Component extends DCLogic {
 
   // ---- Sign-in: one shared code per center team; admin sees every center ----
   readAuth(){ try{ const a=JSON.parse(localStorage.getItem('hactt_auth_v1')); if(a&&a.token&&a.exp>Date.now()) return a; }catch(e){} return null; }
-  myCenter(){ const a=this.auth; return a&&a.role==='center'?a.center:''; }
+  myCenter(){ if(this.smart) return 'EHR'; const a=this.auth; return a&&a.role==='center'?a.center:''; }
   isAdmin(){ return !!(this.auth&&this.auth.role==='admin'); }
   async api(url,opts){ const o=opts||{}; const h={...(o.headers||{})}; if(this.auth) h.Authorization='Bearer '+this.auth.token;
     const r=await fetch(url,{cache:'no-store',...o,headers:h}); if(r.status===401&&this.auth) this.authLost(); return r; }
@@ -90,15 +111,16 @@ class Component extends DCLogic {
     }catch(e){ this.setState({loginBusy:false,loginErr:'Can’t reach the server — check the connection and try again.'}); }
   }
   async signOut(){
+    if(this.smart){ try{ ['nest_smart_v1','nest_smart_doc','nest_smart_label'].forEach(k=>sessionStorage.removeItem(k)); }catch(_){} location.replace('/'); return; }
     try{ await this.flush(); await this.flushEdits(); }catch(_){}
     this.auth=null; this.slot=null; this.pending=new Map(); this.editQ=[];
     try{ Object.keys(localStorage).filter(k=>/^hactt_(doc_|slot_v2|queue_v2|editq_v1|auth_v1)/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(_){}
     this.seenRev=null; this.setState({...this.blank(),...this.admitBlank(),authed:false,admitted:false,listOpen:false,patients:[],loginCode:'',loginErr:'',sync:'local'}); this.loadAuthStatus(); try{ window.scrollTo(0,0); }catch(_){}
   }
 
-  persistLocal(doc,slot){ const id=slot||this.slot; if(!id) return; try{ if(doc) localStorage.setItem('hactt_doc_'+id, JSON.stringify(doc)); else localStorage.removeItem('hactt_doc_'+id); }catch(e){} }
+  persistLocal(doc,slot){ if(this.smart) return; const id=slot||this.slot; if(!id) return; try{ if(doc) localStorage.setItem('hactt_doc_'+id, JSON.stringify(doc)); else localStorage.removeItem('hactt_doc_'+id); }catch(e){} }
   persistQueue(){ try{ localStorage.setItem('hactt_queue_v2', JSON.stringify(Object.fromEntries(this.pending||new Map()))); }catch(e){} }
-  setSlot(id){ this.slot=id?String(id):null; try{ if(this.slot) localStorage.setItem('hactt_slot_v2',this.slot); else localStorage.removeItem('hactt_slot_v2'); }catch(e){} }
+  setSlot(id){ if(this.smart){ this.slot=id?String(id):null; return; } this.slot=id?String(id):null; try{ if(this.slot) localStorage.setItem('hactt_slot_v2',this.slot); else localStorage.removeItem('hactt_slot_v2'); }catch(e){} }
   async pollList(){
     if(!this.auth) throw 0; const r=await this.api('/api/beds'); if(!r.ok) throw 0; const j=await r.json();
     this.tOff=(j.serverTime||Date.now())-Date.now(); this.remote=true;
@@ -106,7 +128,7 @@ class Component extends DCLogic {
     const list=(j.patients||[]).slice(); (this.pending||new Map()).forEach((doc,id)=>{ const i=list.findIndex(p=>p.id===id); if(doc===null){ if(i>=0) list.splice(i,1); } else { const p={id,center:doc.center||'',birth:doc.birth,ga:doc.ga,bw:doc.bw,updatedAt:Date.now(),summary:doc.summary||null}; if(i>=0) list[i]=p; else list.push(p); } });
     this.setState({patients:list,listLoaded:true,sync:'live'});
   }
-  goList(){ this.loadSiteInfo(); this.loadAuthStatus(); this.setSlot(null); this.seenRev=null; this.setState({...this.blank(),...this.admitBlank(),admitted:false,listOpen:true}); this.pollList().catch(()=>this.setState({listLoaded:true})); }
+  goList(){ if(this.smart){ this.setSlot(null); this.setState({...this.blank(),...this.admitBlank(),...this.smartPrefill(),admitted:false,listOpen:false}); try{ window.scrollTo(0,0); }catch(_){} return; } this.loadSiteInfo(); this.loadAuthStatus(); this.setSlot(null); this.seenRev=null; this.setState({...this.blank(),...this.admitBlank(),admitted:false,listOpen:true}); this.pollList().catch(()=>this.setState({listLoaded:true})); }
   closeList(){ this.setState({listOpen:false}); }
   async openPatient(id){
     this.setState({opening:id});
@@ -151,6 +173,7 @@ class Component extends DCLogic {
     this.persistQueue(); if(this.remote) this.setState({sync:'live'});
   }
   writeDoc(doc){
+    if(this.smart){ try{ if(doc) sessionStorage.setItem('nest_smart_doc',JSON.stringify(doc)); else sessionStorage.removeItem('nest_smart_doc'); }catch(_){} return; }
     this.dirtyUntil=Date.now()+3000;
     if(!this.pending) this.pending=new Map();
     if(!this.slot) return; this.pending.set(this.slot, doc||null); this.persistQueue(); this.persistLocal(doc); this.flush();
@@ -162,7 +185,7 @@ class Component extends DCLogic {
     const st=this.myCenter()?{...this.state,admitCenter:this.myCenter()}:this.state, b=this.blank(), now=Date.now();
     if(!st.admitCenter){ this.setState({admitErr:'Choose the center of birth first.'}); try{ const el=document.getElementById('hactt-centers'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); }catch(_){} return; }
     this.setSlot(String(now)+String(Math.floor(Math.random()*90)+10));
-    const birth=st.admitTime?this.parseClock(st.admitTime):now; const bwP=this.parseBW(st.admitBw); const bw=(bwP&&!bwP.err)?bwP.kg:'';
+    const birth=st.admitBirthMs||(st.admitTime?this.parseClock(st.admitTime):now); const bwP=this.parseBW(st.admitBw); const bw=(bwP&&!bwP.err)?bwP.kg:'';
     const checked={}; if(bw!=='') checked.s1g=now;
     const ag=this.gasStore('admit');
     const cordArt=this.gasHasVals(ag.cordArt)?{...ag.cordArt,t:true}:b.cordArt;
@@ -178,11 +201,15 @@ class Component extends DCLogic {
     const apgar={...(st.admitApgar||{})}, sigResus={};
     const AK=['appearance','pulse','grimace','activity','resp'];
     if(AK.every(k=>apgar[k+'.2']!=null) && AK.reduce((a,k)=>a+apgar[k+'.2'],0)<=5) sigResus['Apgar ≤ 5 at 10 min of life']=true;
-    const apgarDone=AK.every(k=>apgar[k+'.2']!=null); if(apgarDone) checked.s1e=now;
+    const ehr=this.smartEhr(); const eTot=(ehr&&ehr.apgarTot)||{};
+    if(!AK.every(k=>apgar[k+'.2']!=null) && eTot[2]!=null && eTot[2]<=5) sigResus['Apgar ≤ 5 at 10 min of life']=true;
+    const apgarDone=AK.every(k=>apgar[k+'.2']!=null)||eTot[2]!=null; if(apgarDone) checked.s1e=now;
     const path=this._pathFor||'hie', listId=this._listFor||path, base=(this._snapFor&&this._snapFor.length)?this._snapFor:(this.LISTS[listId]||this.data);
     const expanded=path==='gh'?{}:b.expanded; if(path==='gh') base.filter(x=>!x.before&&!x.after).slice(0,2).forEach(x=>{ expanded[x.id]=true; });
     if(path==='gh') delete checked.s1g;
-    const ns={...st,...b,...this.admitBlank(),roleF:st.roleF,path,listId,expanded,order:base.map(x=>x.id),center:st.admitCenter,listSnap:this._snapFor||null,listOpen:false,birth,bw,ga,checked,apgar,apgarDone,sigResus,cordArt,cordVen,babyGases,gasTouched:caOn||cvOn||bgOn,sarnat,sarnatLog,nextSarnat,admitted:true};
+    const vals={}; if(ehr&&path==='gh'&&ehr.glucose.length){ const gi=[]; base.forEach(sec=>{ if(sec.after) return; (sec.items||[]).forEach(it=>{ if(it.cap==='glu') gi.push(it.id); }); });
+      ehr.glucose.slice(0,gi.length).forEach((g,i)=>{ const t=g.at||now; vals[gi[i]]={v:g.v,at:t,ehr:true}; checked[gi[i]]=t; }); }
+    const ns={...st,...b,...this.admitBlank(),ehr,vals,roleF:st.roleF,path,listId,expanded,order:base.map(x=>x.id),center:st.admitCenter,listSnap:this._snapFor||null,listOpen:false,birth,bw,ga,checked,apgar,apgarDone,sigResus,cordArt,cordVen,babyGases,gasTouched:caOn||cvOn||bgOn,sarnat,sarnatLog,nextSarnat,admitted:true};
     this.seenRev=null; this.setState(ns); this.save(ns); try{ window.scrollTo(0,0); }catch(_){}
   }
   setAdmit(g,k,v){ this.setState(s=>({[g]:{...(s[g]||{}),[k]:v}})); }
@@ -955,6 +982,29 @@ class Component extends DCLogic {
     if(cuA.length||cuR.length){ L.push(''); L.push('LIST CHANGES FOR THIS BABY'); if(cuA.length){ L.push('Added to-dos:'); cuA.forEach(x=>L.push(x)); } if(cuR.length){ L.push('Standard items removed from this list:'); cuR.forEach(x=>L.push(x)); } }
     return L.join('\n');
   }
+  // ---- SMART view: what came from the EHR, shown on the admit screen and as a card on the record ----
+  smartView(){ const st=this.state, self=this, p=this.smart, e=st.ehr;
+    const ORDER=[['birth','Time of birth'],['bw','Birth weight'],['ga','Gestational age'],['apgar','Apgars'],['cord','Cord gases'],['gas','Blood gases'],['glucose','Glucose']];
+    const row=(f,k,label)=>{ const x=(f||{})[k]||{ok:false,text:'Not read'}; return {label, text:x.text, from:x.from||'', mark:x.ok?'✓ From the EHR':'Enter by hand',
+      markStyle:{flex:'0 0 auto',fontSize:'11px',fontWeight:800,letterSpacing:'.03em',borderRadius:'999px',padding:'3px 9px',color:x.ok?'#2f5f86':'#8a6620',background:x.ok?'#e3edf6':'#f6ecd6'}}; };
+    const fmtT=(t)=>{ if(!t) return ''; const d=new Date(t); return this.pad(d.getHours())+':'+this.pad(d.getMinutes()); };
+    const src=(x)=>x?((x.synthetic?'Synthetic test patient · ':'')+(x.label||'EHR')):'';
+    const adm=p&&!st.admitted;
+    const tagFor=(k)=>{ if(!adm) return ''; const f=(p.fields||{})[k]; if(!f) return ''; if(!f.ok) return 'Not in the EHR · type it'; const changed=(k==='birth'&&!st.admitBirthMs)||(k==='bw'&&p.bwKg&&String(p.bwKg)!==String(st.admitBw))||(k==='ga'&&p.ga&&(p.ga.w+'+'+p.ga.d)!==String(st.admitGa)); return changed?'Changed by hand':'From the EHR'; };
+    return {
+      smartAdmit:!!adm, smartRecord:!!(e&&st.admitted),
+      smartTitle:p?(p.manual?'Opened from the EHR without its data':(p.filledCount||0)+' of 7 fields filled from the EHR'):'',
+      smartSrc:p?(src(p.source)+(p.source&&p.source.read!=null?' · '+p.source.read+' results read':'')+' · read-only'):'',
+      smartRows:p?ORDER.map(o=>row(p.fields,o[0],o[1])):[],
+      smartNotes:p?(p.notes||[]).map(t=>({t})):[], smartHasNotes:!!(p&&p.notes&&p.notes.length),
+      smartTagBirth:tagFor('birth'), smartTagBw:tagFor('bw'), smartTagGa:tagFor('ga'),
+      ehrOpen:!!st.ehrOpen, onToggleEhr:()=>self.setState({ehrOpen:!st.ehrOpen}),
+      ehrTitle:e?('From the EHR · '+(e.filled||0)+' of 7 fields · read-only'):'',
+      ehrSrc:e?(src(e)+' · read at '+fmtT(e.fetchedAt)+'. Values you changed in NEST stay as you typed them.'):'',
+      ehrRows:e?ORDER.map(o=>row(e.fields,o[0],o[1])):[],
+      ehrGlu:e?(e.glucose||[]).map(g=>({t:fmtT(g.at)+' · '+g.v+' mg/dL'+(g.kind?' ('+g.kind+')':'')})):[], ehrHasGlu:!!(e&&e.glucose&&e.glucose.length),
+      ehrChev:st.ehrOpen?'Hide':'Show'
+    }; }
   renderVals(){
     const self=this, st=this.state, now=st.now, ck=st.checked, SEC=this.sections();
     const coolHrs=(this.props && this.props.coolingWindowHours)||6;
@@ -1117,7 +1167,7 @@ class Component extends DCLogic {
     const physioVerdictStyle=Object.assign({display:'flex',alignItems:'center',gap:'9px',borderRadius:'10px',padding:'8px 12px',marginBottom:'10px',border:'1px solid'},vTheme);
 
     // ---- Sync chip, admit screen, header Apgar ----
-    const syncMap={live:['Synced','#3f6b52','#e7efe9','#5f8d75'],offline:['Offline · queued','#9c5238','#f2e2da','#b16a51'],local:['This device only','#8a6620','#f6ecd6','#bf8f44']};
+    const syncMap={live:['Synced','#3f6b52','#e7efe9','#5f8d75'],offline:['Offline · queued','#9c5238','#f2e2da','#b16a51'],local:['This device only','#8a6620','#f6ecd6','#bf8f44'],ehr:['From the EHR · read-only · this tab only','#2f5f86','#e3edf6','#3d7ab0']};
     const sm=syncMap[st.sync]||syncMap.local;
     const syncStyle={display:'flex',alignItems:'center',gap:'6px',fontSize:'11.5px',fontWeight:700,color:sm[1],background:sm[2],border:'1px solid '+sm[2],borderRadius:'999px',padding:'6px 11px'};
     const syncDotStyle={width:'7px',height:'7px',borderRadius:'99px',background:sm[3],display:'inline-block'};
@@ -1145,8 +1195,8 @@ class Component extends DCLogic {
     const admitApgarRows=apgarDef.map(p=>({ label:p[1], cells:[0,1,2].map(c=>({ opts:[0,1,2].map(v=>({ label:String(v), onClick:()=>self.selectAdmitApgar(p[0],c,v), style:aAp[p[0]+'.'+c]===v?apOn:apOff })) })) }));
     const apCol=c=>{ let any=false,sum=0,n=0; AKs.forEach(k=>{ const v=aAp[k+'.'+c]; if(v!=null){any=true;sum+=v;n++;} }); return {any,sum,full:n===AKs.length}; };
     const apCols=[0,1,2].map(apCol);
-    const admitApgarTotals=apCols.map(x=>x.any?String(x.sum):'—');
-    const apAny=apCols.some(x=>x.any);
+    const sTot=(this.smart&&this.smart.apgar&&this.smart.apgar.tot)||{}; const admitApgarTotals=apCols.map((x,i)=>x.any?String(x.sum):(sTot[i]!=null?String(sTot[i]):'—'));
+    const apAny=apCols.some(x=>x.any)||Object.keys(sTot).length>0;
     const apLine=['1′','5′','10′'].map((l,i)=>l+' '+admitApgarTotals[i]).join(' · ');
     const admitApgarSummary=apAny?apLine:'Optional · 1, 5 and 10 min · tap to score';
     const admitApgarChevStyle={fontSize:'18px',color:'#bdb3a4',transform:st.admitApgarOpen?'rotate(180deg)':'none',display:'inline-block',lineHeight:1,transition:'transform .2s'};
@@ -1164,7 +1214,7 @@ class Component extends DCLogic {
     admitPreview.push(!apAny?tile('Apgars','—','Not scored','none'):(ap10.full?(ap10.sum<=5?tile('Apgars',apLine,'✓ Part D: Apgar ≤ 5 at 10 min','ok'):tile('Apgars',apLine,'10 min > 5','none')):tile('Apgars',apLine,'10 min pending','none')));
     admitPreview.push(aN===0?tile('Modified Sarnat','—','Not scored','none'):(aDone?tile('Modified Sarnat','Score '+aTot,aTot===0?'Less likely candidate':'Logged at admit',aTot===0?'bad':'ok'):tile('Modified Sarnat',aN+' / '+aSN,'Finish in the Sarnat card','warn')));
     const apS=st.apgar||{};
-    const apgarCells=['1′','5′','10′'].map((lbl,c)=>{ let any=false,sum=0; apgarDef.forEach(p=>{ const v=apS[p[0]+'.'+c]; if(v!=null){any=true;sum+=v;} }); return {lbl, val:any?String(sum):'—'}; });
+    const eTotH=(st.ehr&&st.ehr.apgarTot)||{}; const apgarCells=['1′','5′','10′'].map((lbl,c)=>{ let any=false,sum=0; apgarDef.forEach(p=>{ const v=apS[p[0]+'.'+c]; if(v!=null){any=true;sum+=v;} }); return {lbl, val:any?String(sum):(eTotH[c]!=null?String(eTotH[c]):'—')}; });
 
     // ---- Sarnat exam (algorithm Step 3) ----
     const sd=this.sarnatDef, sarS=st.sarnat||{}; let sTotal=0, sAns=0;
@@ -1586,7 +1636,8 @@ class Component extends DCLogic {
       masterClock, birthTimeStr, onBirthTime:(e)=>self.onBirthTime(e), coolClock, coolLabel, coolBoxStyle,
       notAdmitted:!st.admitted&&!!st.authed, admitted:!!st.admitted&&!!st.authed, needLogin:!st.authed,
       isAdmin:this.isAdmin()&&!!st.authed, onSignOut:()=>self.signOut(),
-      whoLabel:this.isAdmin()?'Admin · all centers':(this.myCenter()?this.myCenter()+(this.isLead()?' site lead':' team'):''),
+      whoLabel:this.smart?('Opened from '+((this.smart.source&&this.smart.source.label)||'the EHR')):this.isAdmin()?'Admin · all centers':(this.myCenter()?this.myCenter()+(this.isLead()?' site lead':' team'):''),
+      isSmart:!!this.smart, notSmart:!this.smart, ...this.smartView(),
       siteListLabel:this.isAdmin()?'Site lists':(this.myCenter()?this.myCenter()+' site list':'Site list'),
       hasSiteNote:!!(st.siteInfo&&(st.siteInfo.pending||st.siteInfo.req)),
       siteNote:st.siteInfo?((st.siteInfo.pending?('Update from the admin: '+st.siteInfo.pending+' checklist change'+(st.siteInfo.pending===1?'':'s')+' waiting for '+(this.isLead()?'your':'your site lead’s')+' review.'):'')+(st.siteInfo.req?((st.siteInfo.pending?' ':'')+'A required checklist update was applied this week.'):'')):'',
@@ -1605,7 +1656,7 @@ class Component extends DCLogic {
       signInStyle:{border:'none',background:'#5f8d75',color:'#fff',borderRadius:'11px',padding:'13px 16px',fontSize:'15px',fontWeight:700,cursor:'pointer'},
       hasLoginErr:!!st.loginErr, loginErr:st.loginErr||'', setupNeeded:!!(st.authStatus&&st.authStatus.adminConfigured===false),
       syncLabel: sm[0], syncStyle, syncDotStyle,
-      admitTimeStr, admitBw:st.admitBw||'', onAdmitTime:(e)=>self.setState({admitTime:e.target.value}), onAdmitBw:(e)=>self.setState({admitBw:e.target.value}),
+      admitTimeStr, admitBw:st.admitBw||'', onAdmitTime:(e)=>self.setState({admitTime:e.target.value,admitBirthMs:null}), onAdmitBw:(e)=>self.setState({admitBw:e.target.value}),
       admitGa:st.admitGa||'', onAdmitGa:(e)=>self.setState({admitGa:e.target.value}),
       admitSarRows, admitSarSummary, admitSarScore:aN?String(aTot):'—', admitSarScoreStyle, admitSarChevStyle,
       admitSarOpen:!!st.admitSarOpen,
